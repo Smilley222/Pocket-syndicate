@@ -635,6 +635,7 @@ function runHeist() {
   const stages = [0, 1, 2].map(i => { const o = odds(i); return { odds: o, ok: Math.random() * 100 < o }; });
   const n = stages.filter(x => x.ok).length, P = PAYOUT[n];
   const R = { name: tgt.name, n, stages, cash: Math.round(J.base * P.mult), cred: P.cred, xp: P.xp };
+  R.before = { cash: state.cash, cred: state.cred, xp: state.xp, level: state.level };  // for Replay
   H.ran = true; H.result = R;   // lock the roll in before the reveal, so a refresh can't re-roll
   state.cash += R.cash; state.cred += R.cred;
   state.record.push({ week: H.week, name: tgt.name, grade: P.grade, cash: R.cash });
@@ -762,7 +763,9 @@ const actions = {
     const H = state.heist;
     if (!H.ran) return toast("This week's heist hasn't run yet.");
     stopReveal();
-    state.cash = Math.max(0, state.cash - H.result.cash); state.cred = Math.max(0, state.cred - H.result.cred);
+    const B = H.result.before;
+    if (B) Object.assign(state, B);
+    else { state.cash = Math.max(0, state.cash - H.result.cash); state.cred = Math.max(0, state.cred - H.result.cred); }
     H.ran = false; H.result = null; state.record.pop();
     save(); render(); toast('Heist reset. Payout taken back, prep kept.');
   },
