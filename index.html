@@ -74,7 +74,21 @@ b{font-weight:700}
 .pet{text-align:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 28%,rgba(147,51,234,.28),transparent 62%),var(--surface)}
 .theme-tag{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-hi);font-weight:800}
 #petSlot{height:110px;display:flex;align-items:center;justify-content:center;margin:6px 0}
-#petWrap{animation:float 3s ease-in-out infinite}
+#petWrap{position:relative;display:inline-block;animation:float 3s ease-in-out infinite}
+#petWrap.mood-hyped,#petWrap.mood-celebrating{animation-duration:1.6s}
+#petWrap.mood-sleepy{animation-duration:5s}
+#petWrap.mood-sleepy #petBtn{opacity:.75;filter:grayscale(.45) drop-shadow(0 6px 18px rgba(147,51,234,.35))}
+#petWrap.st1 #petBtn{font-size:86px;filter:drop-shadow(0 6px 22px rgba(56,189,248,.65))}
+#petWrap.st2 #petBtn{font-size:96px;filter:drop-shadow(0 6px 26px rgba(250,204,21,.75))}
+.pet-acc{position:absolute;top:-8px;left:50%;transform:translateX(-50%) rotate(-8deg);font-size:30px;line-height:1;pointer-events:none}
+.pet-mood{position:absolute;right:-6px;bottom:4px;font-size:24px;line-height:1;padding:3px 5px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);pointer-events:none}
+.heart{position:absolute;left:50%;top:20%;font-size:22px;pointer-events:none;animation:heart 1s ease-out forwards}
+@keyframes heart{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-56px)}}
+.moodrow{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:2px 0 10px}
+.careRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.picker{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:6px}
+.pk{height:48px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:26px;line-height:1}
+.pk.on{border-color:var(--accent);background:rgba(147,51,234,.25)}
 #petBtn{font-size:78px;line-height:1;filter:drop-shadow(0 6px 18px rgba(147,51,234,.55));padding:4px 10px;border-radius:24px}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 .petname{font-size:22px;font-weight:900}
@@ -151,7 +165,7 @@ select{appearance:none;-webkit-appearance:none}
 .toast.bad{border-color:rgba(239,68,68,.7)}
 .toast.out{opacity:0;transform:translateY(8px);transition:.25s}
 @keyframes tin{from{opacity:0;transform:translateY(10px)}}
-@media (prefers-reduced-motion:reduce){#petWrap,.stage.reveal{animation:none}}
+@media (prefers-reduced-motion:reduce){#petWrap,.stage.reveal{animation:none}.heart{display:none}}
 </style>
 </head>
 <body>
@@ -224,6 +238,25 @@ const PAYOUT = [  // by stages cleared (0-3)
   { grade: 'CLEAN', mult: 1.5, cred: 30, xp: 80, color: 'var(--green)' }
 ];
 const GEAR_COST = [150, 300, 450], GEAR_BONUS = 8, HEAT_MAX = 30;
+
+/* ---------- pet tuning ---------- */
+const PAT_CAP = 5, TREAT_CAP = 3, TREAT_COST = 10, MORALE_MAX_BONUS = 6;
+const PET_STAGES = [{ lv: 1, acc: '🧢' }, { lv: 3, acc: '🕶️' }, { lv: 6, acc: '👑' }];
+const stageOf = lv => PET_STAGES.reduce((a, st, i) => lv >= st.lv ? i : a, 0);
+const PET_CHOICES = {  // first entry of each theme is its default
+  public: [['🦝', 'Alley Raccoon'], ['🐀', 'Sewer Rat'], ['🐈‍⬛', 'Alley Cat'], ['🦊', 'Rooftop Fox'], ['🐺', 'Lone Wolf'], ['🦇', 'Night Bat']],
+  founders: [['👾', 'GN Crewneck Gremlin'], ['🤖', 'Rig Bot'], ['🦾', 'Cyber Paw'], ['🐙', 'Scope Octopus'], ['👻', 'Ghost in the Machine'], ['🦖', 'Legacy Code Rex']]
+};
+const MOODS = {
+  celebrating: { key: 'celebrating', face: '🥳', label: 'Celebrating', lines: ['We pulled it off. Drinks on the crew!', 'Clean job, boss. Legendary.'] },
+  sulking: { key: 'sulking', face: '😤', label: 'Sulking', lines: ["That heist was a mess. Better prep next week.", "I'm not mad. I'm planning."] },
+  sweating: { key: 'sweating', face: '😅', label: 'Sweating', lines: ['Those unpaid bills are making me nervous.', 'Heat is high. Pay something, boss.'] },
+  hyped: { key: 'hyped', face: '🤩', label: 'Hyped', lines: ["I'm ready for anything.", 'Feeling unstoppable today.'] },
+  happy: { key: 'happy', face: '😄', label: 'Happy', lines: ['Good day so far. Keep it rolling.', 'The crew is vibing.'] },
+  chill: { key: 'chill', face: '🙂', label: 'Chill', lines: ["Easy does it. What's next?", 'Steady. I like steady.'] },
+  sleepy: { key: 'sleepy', face: '😴', label: 'Sleepy', lines: ["Zzz... check a habit and I'll wake up.", 'Five more minutes...'] }
+};
+const PET_FLAVOR = ['Nom nom nom. Best boss ever.', 'That hit the spot.', 'Okay, now I can plan a heist.'];
 const HABIT_REWARD = { cash: 15, cred: 3, xp: 20 };
 
 /* ---------- themes ---------- */
@@ -231,6 +264,7 @@ const THEMES = {
   public: {
     label: 'Public Edition', pill: 'Public',
     pet: { emoji: '🦝', title: '🦝 Alley Raccoon', defaultName: 'Bandit' },
+    evo: ['Alley Rookie', 'Block Enforcer', 'Street Boss'],
     crib: ['Leaky Basement', 'Neon Loft', 'Cyber Penthouse'],
     stash: ['Taped Shoebox', 'Purple Safe', 'Gold Vault Door'],
     prep: ['Intel', 'Muscle', 'Nerve'],
@@ -253,6 +287,7 @@ const THEMES = {
   founders: {
     label: "Founder's Edition", pill: 'Founder',
     pet: { emoji: '👾', title: '👾 GN Crewneck Gremlin', defaultName: 'Gizmo' },
+    evo: ['Side-Project Gremlin', 'Shipping Enforcer', 'Syndicate Founder'],
     crib: ['T420 on a Milk Crate', 'Nitro 5 Dual-Monitor Rig', 'Garage Numérique Penthouse'],
     stash: ['Taped Ventoy Case', 'Matte Black Safe', 'VaultSec Gold Door'],
     prep: ['Intel', 'Funding', 'Muscle'],
@@ -278,7 +313,7 @@ const THEMES = {
 const themeData = t => {
   const T = THEMES[t];
   return {
-    petName: T.pet.defaultName,
+    petName: T.pet.defaultName, petEmoji: null,
     habits: T.habits.map(([title, pillar]) => ({ id: uid(), title, pillar, done: false })),
     bills: T.bills.map(([name, amount]) => ({ id: uid(), name, amount, paid: false })),
     buckets: T.buckets.map(([name, saved, goal]) => ({ id: uid(), name, saved, goal })),
@@ -289,6 +324,7 @@ const freshHeist = (targetId = null) => ({ week: weekOf(), targetId, prep: [0, 0
 const fresh = () => Object.assign({
   theme: 'public', cash: 100, cred: 10, xp: 0, level: 1,
   heist: freshHeist(), gear: [0, 0, 0], record: [],
+  pet: { treats: 0, pats: 0 },
   lastDay: today(), stash: {}
 }, themeData('public'));
 
@@ -307,25 +343,27 @@ function normalize(o) {
     };
     if (s.heist.ran && !s.heist.result) s.heist.ran = false;
   }
+  if (o.pet && typeof o.pet === 'object') s.pet = { treats: clamp(Math.round(num(o.pet.treats)), 0, TREAT_CAP), pats: clamp(Math.round(num(o.pet.pats)), 0, PAT_CAP) };
   if (Array.isArray(o.gear)) s.gear = [0, 1, 2].map(i => clamp(Math.round(num(o.gear[i])), 0, GEAR_COST.length));
   if (Array.isArray(o.record)) s.record = o.record.filter(r => r && typeof r === 'object').slice(-12).map(r => ({
     week: String(r.week || ''), name: String(r.name || 'Job').slice(0, 40), grade: String(r.grade || '').slice(0, 12), cash: Math.round(num(r.cash))
   }));
   s.lastDay = typeof o.lastDay === 'string' ? o.lastDay : today();
-  const cleanData = d => {
+  const cleanData = (d, k) => {
     if (!d || typeof d !== 'object') return null;
     return {
       petName: String(d.petName || '').slice(0, 20) || null,
+      petEmoji: PET_CHOICES[k].some(c => c[0] === d.petEmoji) ? d.petEmoji : null,
       habits: Array.isArray(d.habits) ? d.habits.map(h => ({ id: String(h.id || uid()), title: String(h.title || 'Habit').slice(0, 60), pillar: [0, 1, 2].includes(h.pillar) ? h.pillar : 0, done: !!h.done })) : null,
       bills: Array.isArray(d.bills) ? d.bills.map(b => ({ id: String(b.id || uid()), name: String(b.name || 'Bill').slice(0, 40), amount: num(b.amount), paid: !!b.paid })) : null,
       buckets: Array.isArray(d.buckets) ? d.buckets.map(b => ({ id: String(b.id || uid()), name: String(b.name || 'Bucket').slice(0, 40), saved: num(b.saved), goal: num(b.goal) })) : null,
       day: typeof d.day === 'string' ? d.day : today()
     };
   };
-  const dflt = themeData(s.theme), cur = cleanData(o);
-  s.petName = cur.petName || dflt.petName; s.habits = cur.habits || dflt.habits; s.bills = cur.bills || dflt.bills; s.buckets = cur.buckets || dflt.buckets;
+  const dflt = themeData(s.theme), cur = cleanData(o, s.theme);
+  s.petName = cur.petName || dflt.petName; s.petEmoji = cur.petEmoji; s.habits = cur.habits || dflt.habits; s.bills = cur.bills || dflt.bills; s.buckets = cur.buckets || dflt.buckets;
   s.stash = {};
-  if (o.stash && typeof o.stash === 'object') Object.keys(THEMES).forEach(k => { if (k !== s.theme) { const c = cleanData(o.stash[k]); if (c && c.habits && c.bills && c.buckets) { c.petName = c.petName || THEMES[k].pet.defaultName; s.stash[k] = c; } } });
+  if (o.stash && typeof o.stash === 'object') Object.keys(THEMES).forEach(k => { if (k !== s.theme) { const c = cleanData(o.stash[k], k); if (c && c.habits && c.bills && c.buckets) { c.petName = c.petName || THEMES[k].pet.defaultName; s.stash[k] = c; } } });
   return s;
 }
 function load() { try { const r = localStorage.getItem(KEY); return r ? normalize(JSON.parse(r)) : fresh(); } catch (e) { return fresh(); } }
@@ -349,14 +387,16 @@ function toast(msg, kind = '') {
 function gainXP(n) {
   state.xp += n;
   while (state.xp >= 100) {
+    const was = stageOf(state.level);
     state.xp -= 100; state.level++; state.cash += 50;
     toast(`⬆️ LEVEL UP! Lv.${state.level} · +$50`, 'good');
+    if (stageOf(state.level) > was) toast(`✨ ${state.petName} evolved: ${th().evo[stageOf(state.level)]}!`, 'good');
   }
 }
 function rollDay() {   // new day: habits reset. New week: last week's job closes, prep resets.
   let msg = null;
   const t = today();
-  if (state.lastDay !== t) { state.habits.forEach(h => h.done = false); state.lastDay = t; }
+  if (state.lastDay !== t) { state.habits.forEach(h => h.done = false); state.pet = { treats: 0, pats: 0 }; state.lastDay = t; }
   const H = state.heist;
   if (H.week !== weekOf()) {
     if (!H.ran && H.prep.some(Boolean)) {
@@ -380,7 +420,20 @@ const heat = () => {
   return total ? Math.round(unpaid / total * HEAT_MAX) : 0;
 };
 const fill = i => Math.min(1, state.heist.prep[i] / job().need);
-const odds = i => clamp(Math.round(10 + 80 * fill(i) + GEAR_BONUS * state.gear[i] - heat()), 5, 95);
+const morale = () => {   // today's crew morale, 0-100: habits done, treats, pats
+  const total = state.habits.length, done = state.habits.filter(h => h.done).length;
+  return Math.round((total ? done / total : 0) * 60 + state.pet.treats * 10 + state.pet.pats * 2);
+};
+const moraleBonus = () => Math.round(morale() / 100 * MORALE_MAX_BONUS);
+const mood = () => {
+  const R = state.heist.result;
+  if (state.heist.ran && R) { if (R.n === 3) return MOODS.celebrating; if (R.n === 0) return MOODS.sulking; }
+  if (heat() >= 20) return MOODS.sweating;
+  const m = morale();
+  return m >= 75 ? MOODS.hyped : m >= 50 ? MOODS.happy : m >= 20 ? MOODS.chill : MOODS.sleepy;
+};
+const petChoice = () => PET_CHOICES[state.theme].find(c => c[0] === state.petEmoji) || PET_CHOICES[state.theme][0];
+const odds = i => clamp(Math.round(10 + 80 * fill(i) + GEAR_BONUS * state.gear[i] + moraleBonus() - heat()), 5, 95);
 const prepPct = () => Math.round((fill(0) + fill(1) + fill(2)) / 3 * 100);
 const canRunToday = () => daysToHeist() === 0 || ui.testHeist;
 
@@ -389,7 +442,14 @@ const petWrap = document.createElement('div');
 petWrap.id = 'petWrap';
 const petBtn = document.createElement('button');
 petBtn.id = 'petBtn'; petBtn.dataset.act = 'pet';
-petWrap.appendChild(petBtn);
+const petAcc = document.createElement('span'); petAcc.className = 'pet-acc'; petAcc.setAttribute('aria-hidden', 'true');
+const petFace = document.createElement('span'); petFace.className = 'pet-mood'; petFace.setAttribute('aria-hidden', 'true');
+petWrap.append(petBtn, petAcc, petFace);
+function spawnHeart() {
+  const h = document.createElement('span'); h.className = 'heart'; h.textContent = '❤️';
+  h.style.setProperty('--dx', (Math.random() * 50 - 25).toFixed(0) + 'px');
+  petWrap.appendChild(h); h.addEventListener('animationend', () => h.remove()); setTimeout(() => h.remove(), 1400);
+}
 
 function countdownTxt() {
   if (state.heist.ran) return 'Done this week';
@@ -402,7 +462,11 @@ function renderCrib() {
   const tier = tierIdx(state.cred, CRIB_AT);
   const tierIcons = ['🏚️', '🌃', '🏙️'];
   const tgt = target(), J = job(), pp = prepPct(), ht = heat(), H = state.heist;
-  petBtn.textContent = T.pet.emoji; petBtn.setAttribute('aria-label', 'Pet ' + state.petName);
+  const PC = petChoice(), stg = stageOf(state.level), md = mood(), mr = morale();
+  petBtn.textContent = PC[0]; petBtn.setAttribute('aria-label', 'Pet ' + state.petName);
+  petAcc.textContent = PET_STAGES[stg].acc; petFace.textContent = md.face;
+  petWrap.className = `st${stg} mood-${md.key}`;
+  const nextStage = PET_STAGES[stg + 1];
   let banner = '';
   if (!H.ran && !tgt) banner = `<div class="banner heist"><span class="ic">🎯</span><div class="grow"><b>Pick this week's job</b><br><small>Aim the heist at one of your savings goals.</small></div><button class="btn sm" data-act="goto" data-tab="heist">Heist →</button></div>`;
   else if (!H.ran && canRunToday()) banner = `<div class="banner heist"><span class="ic">💰</span><div class="grow"><b>It's heist day</b><br><small>Prep is at ${pp}%. Time to pull it off.</small></div><button class="btn sm" data-act="goto" data-tab="heist">Go →</button></div>`;
@@ -413,11 +477,19 @@ function renderCrib() {
       <div class="theme-tag">${esc(T.label)}</div>
       <div id="petSlot"></div>
       <div><span class="petname">${esc(state.petName)}</span><span class="lvl">Lv.${state.level}</span></div>
-      <div class="species">${esc(T.pet.title)} · crew planner</div>
+      <div class="species">${PC[0]} ${esc(PC[1])} · <b style="color:var(--accent-hi)">${esc(T.evo[stg])}</b>${nextStage ? `<br><small>Evolves to ${esc(T.evo[stg + 1])} at Lv.${nextStage.lv}</small>` : '<br><small>Fully evolved</small>'}</div>
+      <div class="moodrow"><span class="pill purple">${md.face} ${md.label}</span><span class="pill green">+${moraleBonus()}% heist odds</span></div>
       <div class="tier">${tierIcons[tier]} ${esc(T.crib[tier])}</div>
       <div class="xp-row"><span>XP</span><span>${Math.floor(state.xp)} / 100</span></div>
       <div class="bar" role="progressbar" aria-valuenow="${Math.floor(state.xp)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${state.xp}%"></i></div>
+      <div class="xp-row" style="margin-top:10px"><span>MORALE</span><span>${mr} / 100</span></div>
+      <div class="bar blue" role="progressbar" aria-valuenow="${mr}" aria-valuemin="0" aria-valuemax="100"><i style="width:${mr}%"></i></div>
       <div class="bubble">${esc(ui.say)}</div>
+      <div class="careRow">
+        <button class="btn ghost sm" data-act="treat" ${state.pet.treats >= TREAT_CAP ? 'disabled' : ''}>🍔 Treat · ${money(TREAT_COST)} <small>(${state.pet.treats}/${TREAT_CAP})</small></button>
+        <button class="btn ghost sm" data-act="goto" data-tab="settings">✏️ Customize</button>
+      </div>
+      <div class="hint" style="margin:8px 0 0">Tap ${esc(state.petName)} for pats (${state.pet.pats}/${PAT_CAP} XP today). Morale resets daily and boosts heist odds.</div>
     </div>
     <div class="grid3" style="margin-bottom:12px">
       <div class="stat cash"><small>Cash</small><b>${money(state.cash)}</b></div>
@@ -515,6 +587,9 @@ function renderSettings() {
     <div class="card">
       <h3>Pet &amp; Stats Override</h3>
       <label class="fld">Pet name<input type="text" maxlength="20" value="${esc(state.petName)}" data-field="petName"></label>
+      <div class="fld" style="margin-top:10px">Species</div>
+      <div class="picker">${PET_CHOICES[state.theme].map(c => `<button class="pk ${c[0] === petChoice()[0] ? 'on' : ''}" data-act="petPick" data-e="${c[0]}" aria-label="${esc(c[1])}" aria-pressed="${c[0] === petChoice()[0]}">${c[0]}</button>`).join('')}</div>
+      <div class="hint" style="margin:6px 0 0">${esc(petChoice()[1])}. Looks only, no gameplay change.</div>
       <div class="grid2" style="margin-top:10px">
         <label class="fld">Cash $<input type="number" inputmode="numeric" min="0" value="${Math.round(state.cash)}" data-field="cash"></label>
         <label class="fld">Cred<input type="number" inputmode="numeric" min="0" value="${Math.round(state.cred)}" data-field="cred"></label>
@@ -593,6 +668,7 @@ function renderHeist() {
       ${T.pillars.map((p, i) => `<div class="prow">
         <div class="row between"><span>${p.icon} <b>${esc(T.prep[i])}</b> <small>(${esc(p.name)})</small></span><span><small>${H.prep[i]}/${J.need}</small> · <span class="odds">${odds(i)}%</span></span></div>
         <div class="bar blue"><i style="width:${Math.round(fill(i) * 100)}%"></i></div></div>`).join('')}
+      <div class="row between" style="margin-top:4px;font-size:12px"><small>${mood().face} Crew morale (${morale()}/100)</small><small>+${moraleBonus()}% every stage</small></div>
     </div>
     <div class="card">
       <div class="row between"><h3 style="margin:0">Heat</h3><b style="color:${ht ? 'var(--red)' : 'var(--green)'}">${ht ? '−' + ht + '% every stage' : 'Cool'}</b></div>
@@ -648,8 +724,9 @@ function runHeist() {
   }, 900);
 }
 function plannerLine() {   // the pet comments on prep half the time
-  const T = th(), H = state.heist;
-  if (Math.random() < .5 || H.ran) return pick(T.lines);
+  const T = th(), H = state.heist, r = Math.random();
+  if (r < .35) return pick(mood().lines);
+  if (r < .6 || H.ran) return pick(T.lines);
   if (!target()) return "We need a job, boss. Pick a target on the Heist tab.";
   let w = 0; [1, 2].forEach(i => { if (fill(i) < fill(w)) w = i; });
   if (fill(w) >= 1) return "Prep's solid. Sunday we eat.";
@@ -674,11 +751,11 @@ function go(tab) {
 /* ---------- actions ---------- */
 function switchTheme(t) {
   if (t === state.theme || !THEMES[t]) return;
-  state.stash[state.theme] = { petName: state.petName, habits: state.habits, bills: state.bills, buckets: state.buckets, day: state.lastDay };
+  state.stash[state.theme] = { petName: state.petName, petEmoji: state.petEmoji, habits: state.habits, bills: state.bills, buckets: state.buckets, day: state.lastDay };
   const next = state.stash[t] || themeData(t);
   delete state.stash[t];
   if (next.day !== today()) next.habits.forEach(h => h.done = false);
-  state.theme = t; state.petName = next.petName; state.habits = next.habits; state.bills = next.bills; state.buckets = next.buckets;
+  state.theme = t; state.petName = next.petName; state.petEmoji = next.petEmoji || null; state.habits = next.habits; state.bills = next.bills; state.buckets = next.buckets;
   ui.say = pick(th().lines);
   save(); render();
   toast('Switched to ' + th().label, 'good');
@@ -700,8 +777,23 @@ const actions = {
     if (!ui.armed) { ui.armed = true; el.textContent = 'Sure?'; el.classList.add('armed'); ui.armTimer = setTimeout(disarm, 3000); }
     else { disarm(); resetAll(); }
   },
+  treat: () => {
+    const P = state.pet;
+    if (P.treats >= TREAT_CAP) return toast(`${state.petName} is stuffed. Treats reset tomorrow.`);
+    if (state.cash < TREAT_COST) return toast(`Treats cost ${money(TREAT_COST)}.`, 'bad');
+    state.cash -= TREAT_COST; P.treats++; gainXP(5);
+    ui.say = pick(PET_FLAVOR); save(); render(); spawnHeart();
+    toast(`🍔 Treat ${P.treats}/${TREAT_CAP}: morale up, +5 XP`, 'good');
+  },
+  petPick: el => {
+    const c = PET_CHOICES[state.theme].find(x => x[0] === el.dataset.e); if (!c) return;
+    state.petEmoji = c === PET_CHOICES[state.theme][0] ? null : c[0];
+    save(); render(); toast(`${c[0]} ${c[1]}`, 'good');
+  },
   pet: () => {
-    ui.say = plannerLine(); gainXP(2); save(); render();
+    const P = state.pet;
+    if (P.pats < PAT_CAP) { P.pats++; gainXP(2); }
+    ui.say = plannerLine(); save(); render(); spawnHeart();
     petBtn.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.28) rotate(-6deg)' }, { transform: 'scale(1)' }], { duration: 240 });
   },
   habit: el => {

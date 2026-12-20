@@ -1,6 +1,6 @@
 # Pocket Syndicate — Theme Packs Specification
 
-Themes only change names and flavor; the heist loop is identical. `prep` and `stages` are indexed by pillar (0-2). `rivals` are the heist marks, indexed by job tier. Both themes use the exact same structure and can be split into standalone `themes/public.json` and `themes/founders.json` files when moving from single-file prototype to PWA.
+Themes only change names and flavor; the heist loop is identical. `prep` and `stages` are indexed by pillar (0-2). `evo` names the three pet forms (Lv.1, 3, 6). `petChoices` is the species picker; the first entry is the default. `rivals` are the heist marks, indexed by job tier. Both themes use the exact same structure and can be split into standalone `themes/public.json` and `themes/founders.json` files when moving from single-file prototype to PWA.
 
 ---
 
@@ -12,6 +12,8 @@ Themes only change names and flavor; the heist loop is identical. `prep` and `st
   "name": "Public Edition",
   "petEmoji": "🦝",
   "petName": "Alley Raccoon",
+  "evo": ["Alley Rookie", "Block Enforcer", "Street Boss"],
+  "petChoices": ["🦝 Alley Raccoon", "🐀 Sewer Rat", "🐈‍⬛ Alley Cat", "🦊 Rooftop Fox", "🐺 Lone Wolf", "🦇 Night Bat"],
   "cribTiers": ["Leaky Basement", "Neon Loft", "Cyber Penthouse"],
   "stashTiers": ["Taped Shoebox", "Purple Safe", "Gold Vault Door"],
   "prep": ["Intel", "Muscle", "Nerve"],
@@ -58,6 +60,8 @@ Themes only change names and flavor; the heist loop is identical. `prep` and `st
   "name": "Founder's Edition",
   "petEmoji": "👾",
   "petName": "GN Crewneck Gremlin",
+  "evo": ["Side-Project Gremlin", "Shipping Enforcer", "Syndicate Founder"],
+  "petChoices": ["👾 GN Crewneck Gremlin", "🤖 Rig Bot", "🦾 Cyber Paw", "🐙 Scope Octopus", "👻 Ghost in the Machine", "🦖 Legacy Code Rex"],
   "cribTiers": ["T420 on a Milk Crate", "Nitro 5 Dual-Monitor Rig", "Garage Numérique Penthouse"],
   "stashTiers": ["Taped Ventoy Case", "Matte Black Safe", "VaultSec Gold Door"],
   "prep": ["Intel", "Funding", "Muscle"],

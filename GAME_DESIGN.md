@@ -47,7 +47,7 @@ Mon ─ prep resets, new week
 - **Heist day is Sunday.** The run button is locked on other days (Settings has a test unlock).
 - **Three stages, one per pillar.** Stage odds:
 
-  `odds = clamp(10 + 80 × prepFill + 8 × gearLevel − heat, 5, 95)`
+  `odds = clamp(10 + 80 × prepFill + 8 × gearLevel + moraleBonus − heat, 5, 95)`
 
   where `prepFill = min(1, prep / prepNeeded)`.
 - **Payout by stages cleared:**
@@ -68,8 +68,23 @@ Mon ─ prep resets, new week
 - Heat comes straight off every stage's odds. Paying bills is the way to cool off.
 - Paying a bill also gives +$40, +15 cred and +30 XP.
 
+### The pet (crew planner)
+The pet is the face of the crew. It never dies, starves or runs away. Looking after it helps, and ignoring it costs nothing.
+
+- **Evolution by level.** The look changes at Lv.1, Lv.3 and Lv.6 with a new accessory (🧢, 🕶️, 👑), a bigger size and a stronger glow. Names are themed, for example Alley Rookie → Block Enforcer → Street Boss. An evolution toast fires when you cross a threshold.
+- **Mood.** Shown as a face on the pet and a label. It's worked out from the game, not a timer. Priority order:
+  1. This week's heist result: CLEAN = Celebrating, BOTCHED = Sulking (until Monday).
+  2. Heat 20 or more = Sweating.
+  3. Otherwise today's morale: 75+ Hyped, 50+ Happy, 20+ Chill, below that Sleepy.
+- **Morale (0 to 100, resets daily).** `morale = 60 × (habits done today / habits) + 10 × treats + 2 × pats`.
+  Morale gives up to **+6% on every heist stage**: `moraleBonus = round(morale / 100 × 6)`.
+- **Care.**
+  - **Pats:** tap the pet. The first 5 each day give +2 XP and add morale. After that it just reacts.
+  - **Treat:** $10, up to 3 a day, +5 XP and +10 morale each. This is a small cash sink.
+- **Customize.** In Settings you can rename the pet and pick a species (6 per theme). Species is looks only. The choice is saved per theme.
+
 ### Sinks and progression
-- **Cash** buys **crew gear**: 3 tracks (one per pillar), 3 levels each, costing $150 / $300 / $450. Each level is +8% on that stage, forever.
+- **Cash** buys **treats** and **crew gear**: 3 tracks (one per pillar), 3 levels each, costing $150 / $300 / $450. Each level is +8% on that stage, forever.
 - **Cred** unlocks bigger jobs and raises the Crib tier (0 / 35 / 80).
 - **XP** levels the player (+$50 per level).
 - **Heist record** shows the last heists with grade and payout.
@@ -94,7 +109,8 @@ Themes only change names and flavor. The loop is the same.
 ## Open questions
 
 - Should bills reset monthly on their own (so heat comes back each month)?
-- Should the pet react to the heist result (celebrate or sulk for a few days)?
+- Should the pet have more care actions (play, train), or stay light?
+- Should pet species ever unlock by level or cred instead of being free to pick?
 - Is Sunday-only too strict? An option is "any day once all prep bars are full".
 - Should a CLEAN streak across weeks give a bonus?
 - How does Pocket Syndicate connect to GEO Arcade (shared cred, cross-game unlocks)?

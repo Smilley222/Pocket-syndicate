@@ -48,7 +48,11 @@ When switching themes, preserve player progress (`cash`, `cred`, `xp`, `level`, 
 - Controls: `Public` pill button, `Founder` pill button, `⚙️` Settings button, `↺` Reset button (double-tap confirmation).
 
 #### Tab 1: Crib (Home)
-- Floating animated pet emoji (tappable for `+2 XP`; half the time it comments on the weakest prep pillar). The pet is the "crew planner".
+- Floating animated pet emoji with an evolution accessory (`🧢` Lv.1, `🕶️` Lv.3, `👑` Lv.6; bigger and glowier each stage) and a mood face badge. Tapping gives a heart and a line, plus `+2 XP` for the first 5 taps of the day.
+- Mood (priority order): heist result (CLEAN = Celebrating, BOTCHED = Sulking), heat `>= 20` = Sweating, else morale `>= 75` Hyped, `>= 50` Happy, `>= 20` Chill, else Sleepy. Slow float when Sleepy, fast when Hyped or Celebrating.
+- Morale `= 60 × habitsDone/habits + 10 × treats + 2 × pats` (resets daily), shown as a bar. It adds `round(morale/100 × 6)` % to every heist stage.
+- `🍔 Treat` button: `$10`, up to 3 a day, `+5 XP`. `✏️ Customize` jumps to Settings.
+- Species name and evolution name shown under the pet name; shows what the next form is and at what level. Evolution fires a toast.
 - Displays active theme name, `Lv.{level}`, custom `petName`, current Crib tier badge (based on `cred`: `0` / `35` / `80`), XP progress bar (`0–100`), and pet speech bubble.
 - Contextual banners: **Pick this week's job** (no target set), **It's heist day** (Sunday and not yet run), **Unpaid bills** (shows current heat).
 - 3-column stat grid: `Cash ($)`, `Cred`, `Prep %`.
@@ -67,7 +71,7 @@ When switching themes, preserve player progress (`cash`, `cred`, `xp`, `level`, 
 #### Tab 4: Heist (weekly payoff)
 - Week runs Monday to Sunday (local time). On a new week, prep resets; an unrun heist with prep is logged as `MISSED` (no penalty).
 - **Pick the Job:** every savings bucket is a job. Goal `< $500` = `Smash & Grab` (need 3 prep/pillar, base $150, 0 cred); `< $1,500` = `Inside Job` (4, $300, 35 cred); else `The Big Score` (5, $500, 80 cred). Can switch until the heist runs.
-- **Prep & Odds:** per pillar, `prep/need` bar and odds `clamp(10 + 80×min(1, prep/need) + 8×gear − heat, 5, 95)`.
+- **Prep & Odds:** per pillar, `prep/need` bar and odds `clamp(10 + 80×min(1, prep/need) + 8×gear + moraleBonus − heat, 5, 95)`. Shows a crew morale line under the bars.
 - **Heat card** with a link to pay bills.
 - **Pull the Heist** button, enabled only on Sunday (or with the Settings test unlock). Rolls 3 stages, saves the result immediately, then reveals stages one by one (~0.9s each).
 - Payout by stages cleared: 0 `BOTCHED` (15% base, +0 cred, +15 XP), 1 `SCRAPED BY` (40%, +5, +25), 2 `GOT AWAY` (100%, +15, +50), 3 `CLEAN` (150%, +30, +80). On 2+ stages, nudge the player to put real money into that savings goal.
@@ -75,7 +79,7 @@ When switching themes, preserve player progress (`cash`, `cred`, `xp`, `level`, 
 - **Heist Record:** last 6 heists with week, grade and cash.
 
 #### Screen 5: Settings (`⚙️`)
-- **Pet & Stats Override:** Editable `petName`, `cash`, and `cred` numeric inputs.
+- **Pet & Stats Override:** Editable `petName`, `cash`, and `cred` numeric inputs, plus a 6-button species picker per theme (looks only, saved per theme).
 - **Edit Mandatory Bills:** Inline editable bill amounts, delete (`×`) button, and `+ Add Bill` form (`name` + `$ amount`).
 - **Manage Habits:** List with delete (`×`) button.
 - **Heist Testing:** `Unlock heist today` toggle and `Replay this week` (undoes the last payout and clears the result).
