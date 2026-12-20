@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0b12">
 <title>Pocket Syndicate V2</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 :root{
   --bg:#0b0b12;--surface:#161622;--surface-2:#1f1f30;
@@ -78,7 +76,6 @@ b{font-weight:700}
 #petSlot{height:110px;display:flex;align-items:center;justify-content:center;margin:6px 0}
 #petWrap{animation:float 3s ease-in-out infinite}
 #petBtn{font-size:78px;line-height:1;filter:drop-shadow(0 6px 18px rgba(147,51,234,.55));padding:4px 10px;border-radius:24px}
-.jail-badge{position:absolute;top:70px;left:calc(50% + 28px);font-size:26px}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 .petname{font-size:22px;font-weight:900}
 .lvl{margin-left:8px;padding:2px 9px;border-radius:99px;background:var(--accent);font-size:12px;font-weight:800;vertical-align:3px}
@@ -89,12 +86,12 @@ b{font-weight:700}
 .bubble:before{content:"";position:absolute;top:-7px;left:50%;margin-left:-7px;width:12px;height:12px;background:var(--surface-2);border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}
 .banner{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;margin-bottom:12px;font-size:14px}
 .banner .ic{font-size:22px}
-.banner.jail{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.55)}
+.banner.heist{background:rgba(147,51,234,.14);border:1px solid rgba(147,51,234,.6)}
 .banner.bills{background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.5)}
 .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center}
 .stat small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
 .stat b{display:block;font-size:22px;margin-top:2px}
-.stat.cash b{color:var(--green)}.stat.ammo b{color:var(--yellow)}.stat.cred b{color:var(--accent-hi)}
+.stat.cash b{color:var(--green)}.stat.prep b{color:var(--blue)}.stat.cred b{color:var(--accent-hi)}
 
 /* habits & vault rows */
 .item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;margin-bottom:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
@@ -118,31 +115,30 @@ select{appearance:none;-webkit-appearance:none}
 .bedit{display:grid;grid-template-columns:1fr 88px 34px;gap:8px;align-items:center;margin-bottom:8px}
 .bedit .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* turf */
-#mapCard{position:relative;z-index:0;isolation:isolate;padding:8px}
-#map{height:250px;border-radius:12px;background:#0d0d16}
-.leaflet-tile-pane{filter:invert(100%) hue-rotate(190deg) brightness(85%) contrast(95%) saturate(110%)}
-.leaflet-container{background:#0b0b12;font:inherit}
-.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--surface);color:var(--text)}
-.pdot{width:22px;height:22px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 0 0 0 rgba(147,51,234,.7);animation:ping 1.8s infinite}
-@keyframes ping{70%{box-shadow:0 0 0 16px rgba(147,51,234,0)}100%{box-shadow:0 0 0 0 rgba(147,51,234,0)}}
-.cdot{width:26px;height:26px;border-radius:8px;background:var(--surface);border:2px solid var(--yellow);display:flex;align-items:center;justify-content:center;font-size:14px}
-#mapFallback{padding:30px 14px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
-.mapbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.loot{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font-size:13px}
-.blocks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.blk{display:flex;flex-direction:column;gap:6px;justify-content:space-between;min-height:104px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--surface)}
-.blk.held{border-color:var(--accent);background:linear-gradient(160deg,rgba(147,51,234,.28),rgba(147,51,234,.06))}
-.blk.contested{border-color:var(--red);background:linear-gradient(160deg,rgba(239,68,68,.2),rgba(239,68,68,.04))}
-.blk small{font-size:12px}
-.raid{border-color:var(--red);background:linear-gradient(180deg,rgba(239,68,68,.12),var(--surface))}
-.raid.shake{animation:shake .18s}
-@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px) rotate(-.6deg)}75%{transform:translateX(7px) rotate(.6deg)}}
-.rv{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--surface-2);border:2px solid var(--rc,var(--red))}
-.timer{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}
-.timer.low{color:var(--red)}
-.smack{width:100%;margin-top:12px;min-height:96px;border-radius:18px;background:linear-gradient(135deg,var(--accent),#db2777);font-size:24px;font-weight:900;letter-spacing:.08em;color:#fff;box-shadow:0 8px 24px rgba(147,51,234,.4);user-select:none;-webkit-user-select:none}
-.smack:active{transform:scale(.96)}
+/* heist */
+.job{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;margin-bottom:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px}
+.job.on{border-color:var(--accent);background:rgba(147,51,234,.18)}
+.job.locked{opacity:.5}
+.job small{display:block;font-size:12px}
+.job .ic{font-size:24px}
+.prow{margin-bottom:12px}
+.prow:last-child{margin-bottom:0}
+.prow .row{font-size:13px;margin-bottom:4px}
+.odds{font-weight:800;font-variant-numeric:tabular-nums}
+.countdown{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-hi)}
+.runbtn{width:100%;margin-top:12px;min-height:64px;border-radius:16px;background:linear-gradient(135deg,var(--accent),#db2777);font-size:20px;font-weight:900;letter-spacing:.08em;color:#fff;box-shadow:0 8px 24px rgba(147,51,234,.4)}
+.runbtn:disabled{background:var(--surface-2);color:var(--muted);box-shadow:none;font-size:14px;letter-spacing:.04em;cursor:default}
+.runbtn:not(:disabled):active{transform:scale(.97)}
+.result{border-color:var(--accent);background:linear-gradient(180deg,rgba(147,51,234,.2),var(--surface))}
+.stage{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.stage:last-of-type{border-bottom:0}
+.stage .st{flex:none;width:28px;text-align:center;font-size:18px}
+.stage.pending{color:var(--muted)}
+.stage.reveal{animation:tin .25s ease-out}
+.grade{font-size:26px;font-weight:900;letter-spacing:.08em;margin:10px 0 2px}
+.gear{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-bottom:8px}
+.rec{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.rec:last-child{border-bottom:0}
 
 /* nav & toast */
 #nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;z-index:60;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(22,22,34,.97);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
@@ -155,7 +151,7 @@ select{appearance:none;-webkit-appearance:none}
 .toast.bad{border-color:rgba(239,68,68,.7)}
 .toast.out{opacity:0;transform:translateY(8px);transition:.25s}
 @keyframes tin{from{opacity:0;transform:translateY(10px)}}
-@media (prefers-reduced-motion:reduce){#petWrap,.pdot{animation:none}}
+@media (prefers-reduced-motion:reduce){#petWrap,.stage.reveal{animation:none}}
 </style>
 </head>
 <body>
@@ -180,37 +176,7 @@ select{appearance:none;-webkit-appearance:none}
     <section class="view" id="v-crib"></section>
     <section class="view" id="v-habits"></section>
     <section class="view" id="v-vault"></section>
-    <section class="view" id="v-turf">
-      <div id="raidPanel" class="card raid" hidden>
-        <div class="row">
-          <div class="rv" id="rEmoji">👾</div>
-          <div class="grow"><b id="rName">Rival</b><br><small id="rBlock"></small></div>
-          <div class="timer" id="rTimer">30.0</div>
-        </div>
-        <div class="bar big red" style="margin-top:12px"><i id="rHp" style="width:100%"></i></div>
-        <div class="row between" style="margin-top:6px;font-size:13px;font-weight:700"><span id="rHpTxt">HP</span><span id="rCombo" style="color:var(--yellow)">Combo x0</span></div>
-        <button class="smack" id="smackBtn" data-act="smack">SMACK 'EM</button>
-        <button class="btn ghost sm full" style="margin-top:8px" data-act="retreat">Retreat</button>
-      </div>
-
-      <h2 id="turfTitle">Turf</h2>
-      <div class="card" id="mapCard">
-        <div id="map"></div>
-        <div id="mapFallback" hidden>🛰️ Map unavailable offline.<br><small>The Walk simulator and loot still work.</small></div>
-        <div class="mapbtns">
-          <button class="btn ghost" data-act="locate">📍 Locate GPS</button>
-          <button class="btn" data-act="walk">🥾 Walk +50m</button>
-        </div>
-        <div class="loot" id="lootCard">📦 Walk to drop loot. A chest lands every 100m.</div>
-        <div style="margin-top:10px">
-          <div class="row between" style="font-size:12px;margin-bottom:4px"><small id="walkTxt"></small><small id="walkNext"></small></div>
-          <div class="bar blue"><i id="walkBar"></i></div>
-        </div>
-      </div>
-
-      <div class="row between" style="margin:4px 0 8px"><h3 style="margin:0">Block Control</h3><button class="btn sm danger" data-act="raidRandom">⚔️ Random Raid</button></div>
-      <div class="blocks" id="turfGrid"></div>
-    </section>
+    <section class="view" id="v-heist"></section>
     <section class="view" id="v-settings"></section>
   </main>
 
@@ -218,7 +184,7 @@ select{appearance:none;-webkit-appearance:none}
     <button data-act="tab" data-tab="crib"><span>🏠</span>Crib</button>
     <button data-act="tab" data-tab="habits"><span>✅</span>Habits</button>
     <button data-act="tab" data-tab="vault"><span>🏦</span>Vault</button>
-    <button data-act="tab" data-tab="turf"><span>🗺️</span>Turf</button>
+    <button data-act="tab" data-tab="heist"><span>💰</span>Heist</button>
   </nav>
   <div id="toasts" aria-live="polite"></div>
 </div>
@@ -236,10 +202,29 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const money = n => '$' + Math.round(n).toLocaleString('en-US');
 const num = (v, min = 0, fb = 0) => { v = parseFloat(v); return Number.isFinite(v) ? Math.max(min, v) : fb; };
 const pick = a => a[Math.floor(Math.random() * a.length)];
-const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const isoDay = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const today = () => isoDay(new Date());
+const weekOf = (d = new Date()) => isoDay(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7)); // Monday
+const daysToHeist = () => (7 - new Date().getDay()) % 7; // 0 on Sunday
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const tierIdx = (v, th) => th.reduce((acc, t, i) => v >= t ? i : acc, 0);
 const CRIB_AT = [0, 35, 80], STASH_AT = [0, 600, 1500];
-const HOME = [45.5017, -73.5673];
+
+/* ---------- heist tuning ---------- */
+const JOBS = [  // job size comes from the savings goal it targets; cred unlocks bigger jobs
+  { label: 'Smash & Grab', icon: '🥉', need: 3, base: 150, cred: 0 },
+  { label: 'Inside Job', icon: '🥈', need: 4, base: 300, cred: 35 },
+  { label: 'The Big Score', icon: '🥇', need: 5, base: 500, cred: 80 }
+];
+const jobIdx = b => !b || b.goal < 500 ? 0 : b.goal < 1500 ? 1 : 2;
+const PAYOUT = [  // by stages cleared (0-3)
+  { grade: 'BOTCHED', mult: 0.15, cred: 0, xp: 15, color: 'var(--red)' },
+  { grade: 'SCRAPED BY', mult: 0.4, cred: 5, xp: 25, color: 'var(--yellow)' },
+  { grade: 'GOT AWAY', mult: 1, cred: 15, xp: 50, color: 'var(--blue)' },
+  { grade: 'CLEAN', mult: 1.5, cred: 30, xp: 80, color: 'var(--green)' }
+];
+const GEAR_COST = [150, 300, 450], GEAR_BONUS = 8, HEAT_MAX = 30;
+const HABIT_REWARD = { cash: 15, cred: 3, xp: 20 };
 
 /* ---------- themes ---------- */
 const THEMES = {
@@ -248,7 +233,8 @@ const THEMES = {
     pet: { emoji: '🦝', title: '🦝 Alley Raccoon', defaultName: 'Bandit' },
     crib: ['Leaky Basement', 'Neon Loft', 'Cyber Penthouse'],
     stash: ['Taped Shoebox', 'Purple Safe', 'Gold Vault Door'],
-    blocks: ['Downtown', 'The Park', 'Waterfront', 'Suburbs'],
+    prep: ['Intel', 'Muscle', 'Nerve'],
+    stages: ['Case the joint', 'Haul the loot', 'Keep cool at the checkpoint'],
     pillars: [
       { name: 'The Grind', sub: 'Cash', icon: '💼' },
       { name: 'The Muscle', sub: 'Stamina', icon: '💪' },
@@ -262,15 +248,15 @@ const THEMES = {
       { name: 'Burnout Brigade', color: '#ef4444', emoji: '🔥' },
       { name: 'Slump Syndicate', color: '#94a3b8', emoji: '🛋️' }
     ],
-    loot: ['Street Drop', 'Park Stash', 'Trail Vault'],
-    lines: ["Trash day is the best day. Let's work.", "Check those habits or I start raiding the fridge.", "Boss, the Doomscroll Mafia is getting bold.", "One more rep and I'll respect you.", "I found a french fry. We're rich."]
+    lines: ["Trash day is the best day. Let's work.", "Every habit is prep. Sunday we cash in.", "Boss, the Doomscroll Mafia is getting bold.", "One more rep and I'll respect you.", "I found a french fry. We're rich."]
   },
   founders: {
     label: "Founder's Edition", pill: 'Founder',
     pet: { emoji: '👾', title: '👾 GN Crewneck Gremlin', defaultName: 'Gizmo' },
     crib: ['T420 on a Milk Crate', 'Nitro 5 Dual-Monitor Rig', 'Garage Numérique Penthouse'],
     stash: ['Taped Ventoy Case', 'Matte Black Safe', 'VaultSec Gold Door'],
-    blocks: ['The Atelier', 'The Lab', 'Riverwalk', 'Server Strip'],
+    prep: ['Intel', 'Funding', 'Muscle'],
+    stages: ['Crack the security', 'Bribe the guards', 'Make the getaway'],
     pillars: [
       { name: 'The Lab', sub: 'Compute', icon: '🧪' },
       { name: 'The Hustle', sub: 'Cash', icon: '💸' },
@@ -284,11 +270,9 @@ const THEMES = {
       { name: 'Burnout Brigade', color: '#ef4444', emoji: '🔥' },
       { name: 'Corporate Cartel', color: '#94a3b8', emoji: '🏢' }
     ],
-    loot: ['Street Dead-Drop', 'Park Cache', 'Trail Boss Vault'],
-    lines: ["Commit something. Anything.", "The Nitro fans are screaming. So am I.", "Scope creep spotted on Riverwalk, boss.", "Push, pull, legs, repeat.", "Ship it. Fix it in v2."]
+    lines: ["Commit something. Anything.", "The Nitro fans are screaming. So am I.", "Scope creep is sniffing around our plans, boss.", "Push, pull, legs, repeat.", "Ship it. Fix it in v2."]
   }
 };
-const JAIL_LINE = "Boss... we're behind bars. Check a habit to post bail.";
 
 /* ---------- state ---------- */
 const themeData = t => {
@@ -301,9 +285,10 @@ const themeData = t => {
     day: today()
   };
 };
+const freshHeist = (targetId = null) => ({ week: weekOf(), targetId, prep: [0, 0, 0], ran: false, result: null });
 const fresh = () => Object.assign({
-  theme: 'public', cash: 100, ammo: 5, cred: 10, xp: 0, level: 1, jailed: false,
-  turf: [true, true, false, false], distanceWalked: 0, nextChestAt: 100, userCoords: HOME.slice(),
+  theme: 'public', cash: 100, cred: 10, xp: 0, level: 1,
+  heist: freshHeist(), gear: [0, 0, 0], record: [],
   lastDay: today(), stash: {}
 }, themeData('public'));
 
@@ -311,14 +296,21 @@ function normalize(o) {
   const s = fresh();
   if (!o || typeof o !== 'object') return s;
   if (THEMES[o.theme]) s.theme = o.theme;
-  s.cash = num(o.cash, 0, s.cash); s.ammo = Math.round(num(o.ammo, 0, s.ammo)); s.cred = Math.round(num(o.cred, 0, s.cred));
+  s.cash = num(o.cash, 0, s.cash); s.cred = Math.round(num(o.cred, 0, s.cred));
   s.xp = Math.min(99, num(o.xp, 0, 0)); s.level = Math.max(1, Math.round(num(o.level, 1, 1)));
-  s.jailed = !!o.jailed;
-  if (Array.isArray(o.turf) && o.turf.length === 4) s.turf = o.turf.map(Boolean);
-  s.distanceWalked = num(o.distanceWalked, 0, 0);
-  s.nextChestAt = num(o.nextChestAt, 100, 100);
-  if (s.nextChestAt <= s.distanceWalked) s.nextChestAt = (Math.floor(s.distanceWalked / 100) + 1) * 100;
-  if (Array.isArray(o.userCoords) && o.userCoords.length === 2 && o.userCoords.every(Number.isFinite)) s.userCoords = o.userCoords.slice();
+  const h = o.heist;
+  if (h && typeof h === 'object' && typeof h.week === 'string') {
+    s.heist = {
+      week: h.week, targetId: typeof h.targetId === 'string' ? h.targetId : null,
+      prep: [0, 1, 2].map(i => Math.round(num(Array.isArray(h.prep) ? h.prep[i] : 0))),
+      ran: !!h.ran, result: h.ran && h.result && typeof h.result === 'object' ? h.result : null
+    };
+    if (s.heist.ran && !s.heist.result) s.heist.ran = false;
+  }
+  if (Array.isArray(o.gear)) s.gear = [0, 1, 2].map(i => clamp(Math.round(num(o.gear[i])), 0, GEAR_COST.length));
+  if (Array.isArray(o.record)) s.record = o.record.filter(r => r && typeof r === 'object').slice(-12).map(r => ({
+    week: String(r.week || ''), name: String(r.name || 'Job').slice(0, 40), grade: String(r.grade || '').slice(0, 12), cash: Math.round(num(r.cash))
+  }));
   s.lastDay = typeof o.lastDay === 'string' ? o.lastDay : today();
   const cleanData = d => {
     if (!d || typeof d !== 'object') return null;
@@ -341,7 +333,7 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catc
 
 let state = load();
 const th = () => THEMES[state.theme];
-const ui = { screen: 'crib', last: 'crib', vtab: 'bills', say: null, armed: false, armTimer: null };
+const ui = { screen: 'crib', last: 'crib', vtab: 'bills', say: null, armed: false, armTimer: null, testHeist: false, reveal: 3, revealTimer: null };
 ui.say = pick(th().lines);
 
 /* ---------- toast ---------- */
@@ -361,21 +353,36 @@ function gainXP(n) {
     toast(`⬆️ LEVEL UP! Lv.${state.level} · +$50`, 'good');
   }
 }
-function rollDay() {
-  const t = today();
-  if (state.lastDay === t) return null;
+function rollDay() {   // new day: habits reset. New week: last week's job closes, prep resets.
   let msg = null;
-  const hadDone = state.habits.some(h => h.done);
-  if (state.habits.length && !hadDone) {
-    state.jailed = true;
-    const held = state.turf.map((v, i) => v ? i : -1).filter(i => i >= 0);
-    if (held.length) state.turf[pick(held)] = false;
-    msg = 'You skipped a whole day. Pocket Jail, and rivals took a block.';
+  const t = today();
+  if (state.lastDay !== t) { state.habits.forEach(h => h.done = false); state.lastDay = t; }
+  const H = state.heist;
+  if (H.week !== weekOf()) {
+    if (!H.ran && H.prep.some(Boolean)) {
+      const b = state.buckets.find(x => x.id === H.targetId);
+      state.record.push({ week: H.week, name: b ? b.name : 'No job picked', grade: 'MISSED', cash: 0 });
+      state.record = state.record.slice(-12);
+      msg = "Last week's heist never went down. New week, new job.";
+    } else msg = 'New week. Prep starts now. Heist goes down Sunday.';
+    state.heist = freshHeist(H.targetId);
+    ui.testHeist = false;
   }
-  state.habits.forEach(h => h.done = false);
-  state.lastDay = t;
   return msg;
 }
+
+/* ---------- heist math ---------- */
+const target = () => state.buckets.find(b => b.id === state.heist.targetId) || null;
+const job = () => JOBS[jobIdx(target())];
+const heat = () => {
+  const total = state.bills.reduce((a, b) => a + b.amount, 0);
+  const unpaid = state.bills.filter(b => !b.paid).reduce((a, b) => a + b.amount, 0);
+  return total ? Math.round(unpaid / total * HEAT_MAX) : 0;
+};
+const fill = i => Math.min(1, state.heist.prep[i] / job().need);
+const odds = i => clamp(Math.round(10 + 80 * fill(i) + GEAR_BONUS * state.gear[i] - heat()), 5, 95);
+const prepPct = () => Math.round((fill(0) + fill(1) + fill(2)) / 3 * 100);
+const canRunToday = () => daysToHeist() === 0 || ui.testHeist;
 
 /* ---------- renderers ---------- */
 const petWrap = document.createElement('div');
@@ -384,39 +391,45 @@ const petBtn = document.createElement('button');
 petBtn.id = 'petBtn'; petBtn.dataset.act = 'pet';
 petWrap.appendChild(petBtn);
 
+function countdownTxt() {
+  if (state.heist.ran) return 'Done this week';
+  const d = daysToHeist();
+  return d === 0 ? 'Heist day' : `Heist in ${d} day${d > 1 ? 's' : ''}`;
+}
 function renderCrib() {
   const T = th();
-  const doneN = state.habits.filter(h => h.done).length, total = state.habits.length;
-  const held = state.turf.filter(Boolean).length;
   const unpaid = state.bills.filter(b => !b.paid).length;
   const tier = tierIdx(state.cred, CRIB_AT);
   const tierIcons = ['🏚️', '🌃', '🏙️'];
-  const pct = Math.round(((doneN + held) / (total + 4)) * 100);
+  const tgt = target(), J = job(), pp = prepPct(), ht = heat(), H = state.heist;
   petBtn.textContent = T.pet.emoji; petBtn.setAttribute('aria-label', 'Pet ' + state.petName);
+  let banner = '';
+  if (!H.ran && !tgt) banner = `<div class="banner heist"><span class="ic">🎯</span><div class="grow"><b>Pick this week's job</b><br><small>Aim the heist at one of your savings goals.</small></div><button class="btn sm" data-act="goto" data-tab="heist">Heist →</button></div>`;
+  else if (!H.ran && canRunToday()) banner = `<div class="banner heist"><span class="ic">💰</span><div class="grow"><b>It's heist day</b><br><small>Prep is at ${pp}%. Time to pull it off.</small></div><button class="btn sm" data-act="goto" data-tab="heist">Go →</button></div>`;
   $('#v-crib').innerHTML = `
-    ${state.jailed ? `<div class="banner jail"><span class="ic">🚔</span><div class="grow"><b>Pocket Jail</b><br><small>Check any habit to post bail.</small></div><button class="btn sm danger" data-act="goto" data-tab="habits">Habits →</button></div>` : ''}
-    ${unpaid ? `<div class="banner bills"><span class="ic">🧾</span><div class="grow"><b>${unpaid} unpaid bill${unpaid > 1 ? 's' : ''}</b><br><small>Clear them for cash, cred and XP.</small></div><button class="btn sm" style="background:var(--yellow);color:#201a00" data-act="goto" data-tab="vault">Vault →</button></div>` : ''}
+    ${banner}
+    ${unpaid ? `<div class="banner bills"><span class="ic">🧾</span><div class="grow"><b>${unpaid} unpaid bill${unpaid > 1 ? 's' : ''}</b><br><small>Heat ${ht}: every heist stage is ${ht}% harder.</small></div><button class="btn sm" style="background:var(--yellow);color:#201a00" data-act="goto" data-tab="vault">Vault →</button></div>` : ''}
     <div class="card pet">
       <div class="theme-tag">${esc(T.label)}</div>
       <div id="petSlot"></div>
-      ${state.jailed ? '<div class="jail-badge" aria-hidden="true">⛓️</div>' : ''}
       <div><span class="petname">${esc(state.petName)}</span><span class="lvl">Lv.${state.level}</span></div>
-      <div class="species">${esc(T.pet.title)}</div>
+      <div class="species">${esc(T.pet.title)} · crew planner</div>
       <div class="tier">${tierIcons[tier]} ${esc(T.crib[tier])}</div>
       <div class="xp-row"><span>XP</span><span>${Math.floor(state.xp)} / 100</span></div>
       <div class="bar" role="progressbar" aria-valuenow="${Math.floor(state.xp)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${state.xp}%"></i></div>
-      <div class="bubble">${esc(state.jailed ? JAIL_LINE : ui.say)}</div>
+      <div class="bubble">${esc(ui.say)}</div>
     </div>
     <div class="grid3" style="margin-bottom:12px">
       <div class="stat cash"><small>Cash</small><b>${money(state.cash)}</b></div>
-      <div class="stat ammo"><small>Ammo</small><b>${Math.round(state.ammo)}</b></div>
       <div class="stat cred"><small>Cred</small><b>${Math.round(state.cred)}</b></div>
+      <div class="stat prep"><small>Prep</small><b>${pp}%</b></div>
     </div>
     <div class="card">
-      <h3>Today's Momentum</h3>
-      <div class="row between" style="margin-bottom:8px"><b>${doneN}/${total} habits · ${held}/4 blocks</b><span class="muted">${pct}%</span></div>
-      <div class="bar green"><i style="width:${pct}%"></i></div>
-      <button class="btn ghost sm" style="margin-top:12px" data-act="jail">${state.jailed ? '🔓 Skip Bail' : '🔒 Test Jail'}</button>
+      <div class="row between" style="margin-bottom:8px"><h3 style="margin:0">This Week's Job</h3><span class="countdown">${countdownTxt()}</span></div>
+      <div style="margin-bottom:8px"><b>${tgt ? `${J.icon} ${esc(J.label)} · ${esc(tgt.name)}` : 'No job picked yet'}</b></div>
+      <div class="bar green"><i style="width:${pp}%"></i></div>
+      <div class="row between" style="margin-top:6px;font-size:12px"><small>Prep ${pp}%</small><small>Heat ${ht}</small></div>
+      <button class="btn ghost sm" style="margin-top:12px" data-act="goto" data-tab="heist">Plan the heist →</button>
     </div>`;
   $('#petSlot').appendChild(petWrap);
 }
@@ -425,18 +438,18 @@ function renderHabits() {
   const T = th();
   $('#v-habits').innerHTML = `
     <h2>Daily Habits</h2>
-    <div class="hint">Each check: +$25 · +2 ammo · +5 cred · +25 XP</div>
+    <div class="hint">Each check: +1 prep for its pillar · +$${HABIT_REWARD.cash} · +${HABIT_REWARD.cred} cred · +${HABIT_REWARD.xp} XP</div>
     ${state.habits.length ? state.habits.map(h => {
       const p = T.pillars[h.pillar] || T.pillars[0];
       return `<button class="item ${h.done ? 'done' : ''}" data-act="habit" data-id="${h.id}" aria-pressed="${h.done}">
         <span class="chk">${h.done ? '✓' : ''}</span>
-        <span class="grow"><b>${esc(h.title)}</b><small>${p.icon} ${esc(p.name)} · ${esc(p.sub)}</small></span>
+        <span class="grow"><b>${esc(h.title)}</b><small>${p.icon} ${esc(p.name)} · ${esc(T.prep[h.pillar] || T.prep[0])} prep</small></span>
       </button>`;
     }).join('') : '<div class="card muted">No habits yet. Add one below.</div>'}
     <div class="card addform" style="margin-top:12px">
       <h3>New habit</h3>
       <input type="text" id="newHabit" maxlength="60" placeholder="What are you grinding?" aria-label="Habit title" data-enter="addHabit">
-      <select id="newPillar" aria-label="Pillar">${T.pillars.map((p, i) => `<option value="${i}">${p.icon} ${esc(p.name)} (${esc(p.sub)})</option>`).join('')}</select>
+      <select id="newPillar" aria-label="Pillar">${T.pillars.map((p, i) => `<option value="${i}">${p.icon} ${esc(p.name)} (${esc(T.prep[i])} prep)</option>`).join('')}</select>
       <button class="btn full" data-act="addHabit">+ Add Habit</button>
     </div>`;
 }
@@ -456,7 +469,7 @@ function renderVault() {
         <div class="row between"><h3 style="margin:0">Paid this cycle</h3><b>${money(paid)} / ${money(total)}</b></div>
         <div class="bar green" style="margin-top:10px"><i style="width:${pct}%"></i></div>
       </div>
-      <div class="hint">Mark a bill paid: +$40 · +15 cred · +30 XP</div>
+      <div class="hint">Mark a bill paid: +$40 · +15 cred · +30 XP · cools Heat (now ${heat()})</div>
       ${state.bills.length ? state.bills.map(b => `
         <button class="item ${b.paid ? 'done' : ''}" data-act="bill" data-id="${b.id}" aria-pressed="${b.paid}">
           <span class="grow"><b>${esc(b.name)}</b><small>${money(b.amount)}</small></span>
@@ -502,9 +515,8 @@ function renderSettings() {
     <div class="card">
       <h3>Pet &amp; Stats Override</h3>
       <label class="fld">Pet name<input type="text" maxlength="20" value="${esc(state.petName)}" data-field="petName"></label>
-      <div class="grid3" style="margin-top:10px">
+      <div class="grid2" style="margin-top:10px">
         <label class="fld">Cash $<input type="number" inputmode="numeric" min="0" value="${Math.round(state.cash)}" data-field="cash"></label>
-        <label class="fld">Ammo<input type="number" inputmode="numeric" min="0" value="${Math.round(state.ammo)}" data-field="ammo"></label>
         <label class="fld">Cred<input type="number" inputmode="numeric" min="0" value="${Math.round(state.cred)}" data-field="cred"></label>
       </div>
     </div>
@@ -525,6 +537,14 @@ function renderSettings() {
         <button class="del" data-act="delHabit" data-id="${h.id}" aria-label="Delete ${esc(h.title)}">×</button></div>`).join('') || '<div class="muted">No habits.</div>'}
     </div>
     <div class="card">
+      <h3>Heist Testing</h3>
+      <div class="hint" style="margin:0 0 10px">Heists normally only run on Sunday. Use these to try it out.</div>
+      <div class="grid2">
+        <button class="btn ghost sm" data-act="testHeist">${ui.testHeist ? '✅ Heist unlocked today' : '🧪 Unlock heist today'}</button>
+        <button class="btn ghost sm" data-act="replayHeist">↺ Replay this week</button>
+      </div>
+    </div>
+    <div class="card">
       <h3>Backup &amp; Restore</h3>
       <button class="btn ghost full" data-act="copySave">📋 Copy Save JSON</button>
       <textarea id="saveOut" readonly hidden style="width:100%;height:90px;margin-top:8px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px"></textarea>
@@ -535,122 +555,110 @@ function renderSettings() {
     </div>`;
 }
 
-/* ---------- turf: map, loot, raid ---------- */
-let map = null, playerM = null, cacheMs = [];
-const CACHE_OFF = [[0.0011, 0.0007], [-0.0009, 0.0013], [0.0004, -0.0014]];
-function ensureMap() {
-  if (map) { map.invalidateSize(); return; }
-  if (!window.L) { $('#map').hidden = true; $('#mapFallback').hidden = false; return; }
-  try {
-    map = L.map('map', { zoomControl: true }).setView(state.userCoords, 16);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
-    playerM = L.marker(state.userCoords, { icon: L.divIcon({ className: '', html: '<div class="pdot"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }), keyboard: false }).addTo(map);
-    cacheMs = CACHE_OFF.map(o => L.marker([state.userCoords[0] + o[0], state.userCoords[1] + o[1]], {
-      icon: L.divIcon({ className: '', html: '<div class="cdot">📦</div>', iconSize: [26, 26], iconAnchor: [13, 13] })
-    }).addTo(map).bindPopup('Supply cache. Keep walking to open chests.'));
-    setTimeout(() => map && map.invalidateSize(), 50);
-  } catch (e) { map = null; $('#map').hidden = true; $('#mapFallback').hidden = false; }
-}
-function moveTo(c, pan = true) {
-  state.userCoords = c;
-  if (!map) return;
-  playerM.setLatLng(c);
-  cacheMs.forEach((m, i) => m.setLatLng([c[0] + CACHE_OFF[i][0], c[1] + CACHE_OFF[i][1]]));
-  if (pan) map.panTo(c);
-}
-const RARITY = [
-  { key: 'common', color: 'var(--blue)', cash: 20, ammo: 1, xp: 5, cred: 0 },
-  { key: 'rare', color: 'var(--accent-hi)', cash: 50, ammo: 3, xp: 12, cred: 2 },
-  { key: 'epic', color: 'var(--yellow)', cash: 120, ammo: 6, xp: 30, cred: 5 }
-];
-function dropChest() {
-  const r = Math.random(), i = r < .6 ? 0 : r < .9 ? 1 : 2, R = RARITY[i];
-  state.cash += R.cash; state.ammo += R.ammo; state.cred += R.cred;
-  const label = th().loot[i];
-  $('#lootCard').innerHTML = `📦 <b style="color:${R.color}">${esc(label)}</b> <span class="pill" style="color:${R.color}">${R.key.toUpperCase()}</span><br><small>+${money(R.cash)} · +${R.ammo} ammo${R.cred ? ' · +' + R.cred + ' cred' : ''} · +${R.xp} XP</small>`;
-  toast(`📦 ${label} (${R.key}): +${money(R.cash)}, +${R.ammo} ammo`, 'good');
-  gainXP(R.xp);
-}
-function walk() {
-  const ang = Math.random() * Math.PI * 2, [lat, lng] = state.userCoords;
-  moveTo([lat + (50 / 111320) * Math.cos(ang), lng + (50 / (111320 * Math.cos(lat * Math.PI / 180))) * Math.sin(ang)]);
-  state.distanceWalked += 50;
-  while (state.distanceWalked >= state.nextChestAt) { state.nextChestAt += 100; dropChest(); }
-  save(); render();
-}
-function locate() {
-  if (!navigator.geolocation) return toast('GPS not supported. Use Walk +50m.', 'bad');
-  toast('Locating…');
-  navigator.geolocation.getCurrentPosition(p => {
-    moveTo([p.coords.latitude, p.coords.longitude]);
-    if (map) map.setView(state.userCoords, 17);
-    save(); toast('📍 GPS locked', 'good');
-  }, err => toast('GPS unavailable (' + (err && err.message ? err.message : 'denied') + '). Use Walk +50m.', 'bad'), { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
-}
-function renderTurf() {
-  const T = th();
-  $('#turfTitle').textContent = 'Turf · ' + T.pill;
-  $('#turfGrid').innerHTML = state.turf.map((h, i) => {
-    const rv = T.rivals[i % 3];
-    return h
-      ? `<div class="blk held"><b>${esc(T.blocks[i])}</b><span class="pill purple" style="align-self:flex-start">HELD</span><small class="muted">Your turf</small></div>`
-      : `<div class="blk contested"><b>${esc(T.blocks[i])}</b><span class="pill red" style="align-self:flex-start">CONTESTED</span><small style="color:${rv.color}">${rv.emoji} ${esc(rv.name)}</small><button class="btn danger sm" data-act="raid" data-i="${i}">⚔️ Raid</button></div>`;
-  }).join('');
-  const into = state.nextChestAt - state.distanceWalked;
-  $('#walkTxt').textContent = `🥾 ${Math.round(state.distanceWalked)}m walked`;
-  $('#walkNext').textContent = `next chest in ${Math.max(0, Math.round(into))}m`;
-  $('#walkBar').style.width = Math.max(0, Math.min(100, 100 - into)) + '%';
+/* ---------- heist ---------- */
+function renderHeist() {
+  const T = th(), H = state.heist, tgt = target(), J = job(), ht = heat(), ji = jobIdx(tgt);
+  const mark = T.rivals[ji % T.rivals.length];
+  let resultCard = '';
+  if (H.ran && H.result) {
+    const R = H.result, P = PAYOUT[R.n], done = ui.reveal >= 3;
+    resultCard = `<div class="card result">
+      <h3>The Heist · ${esc(R.name)}</h3>
+      ${R.stages.map((st, i) => i < ui.reveal
+        ? `<div class="stage reveal"><span class="st">${st.ok ? '✅' : '❌'}</span><span class="grow">${esc(T.prep[i])}: ${esc(T.stages[i])}</span><span class="odds muted">${st.odds}%</span></div>`
+        : `<div class="stage pending"><span class="st">⏳</span><span class="grow">${esc(T.prep[i])}: ${esc(T.stages[i])}</span><span class="odds">…</span></div>`).join('')}
+      ${done ? `<div class="grade" style="color:${P.color}">${P.grade}</div>
+        <div><b>${R.n}/3 stages</b> · +${money(R.cash)} · +${R.cred} cred · +${R.xp} XP</div>
+        ${R.n >= 2 ? `<div class="hint" style="margin:10px 0 0">Real-world move: put something into ${esc(R.name)} this week.</div>` : `<div class="hint" style="margin:10px 0 0">The crew got out. More prep next week.</div>`}` : ''}
+    </div>`;
+  }
+  let runLabel, runOk = false;
+  if (H.ran) runLabel = 'Heist done. New job Monday.';
+  else if (!tgt) runLabel = 'Pick a job below first';
+  else if (!canRunToday()) runLabel = `Locked until Sunday · ${countdownTxt().toLowerCase()}`;
+  else { runLabel = '💰 PULL THE HEIST'; runOk = true; }
+  $('#v-heist').innerHTML = `
+    <h2>Weekly Heist</h2>
+    ${resultCard}
+    <div class="card">
+      <div class="row between"><h3 style="margin:0">This Week's Job</h3><span class="countdown">${countdownTxt()}</span></div>
+      ${tgt ? `<div style="margin-top:10px"><b style="font-size:17px">${J.icon} ${esc(J.label)}</b><br>
+        <small>Target: <b style="color:var(--text)">${esc(tgt.name)}</b> · Mark: <span style="color:${mark.color}">${mark.emoji} ${esc(mark.name)}</span></small><br>
+        <small>Base payout ${money(J.base)} · ${J.need} prep per pillar for max odds</small></div>`
+      : '<div class="muted" style="margin-top:10px">No job picked. Choose a savings goal below.</div>'}
+      <button class="runbtn" data-act="runHeist" ${runOk ? '' : 'disabled'}>${runLabel}</button>
+    </div>
+    <div class="card">
+      <h3>Prep &amp; Odds</h3>
+      ${T.pillars.map((p, i) => `<div class="prow">
+        <div class="row between"><span>${p.icon} <b>${esc(T.prep[i])}</b> <small>(${esc(p.name)})</small></span><span><small>${H.prep[i]}/${J.need}</small> · <span class="odds">${odds(i)}%</span></span></div>
+        <div class="bar blue"><i style="width:${Math.round(fill(i) * 100)}%"></i></div></div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="row between"><h3 style="margin:0">Heat</h3><b style="color:${ht ? 'var(--red)' : 'var(--green)'}">${ht ? '−' + ht + '% every stage' : 'Cool'}</b></div>
+      <div class="bar red" style="margin-top:10px"><i style="width:${Math.round(ht / HEAT_MAX * 100)}%"></i></div>
+      <div class="row between" style="margin-top:8px"><small>Unpaid bills draw heat.</small>${ht ? '<button class="btn sm ghost" data-act="goto" data-tab="vault">Pay bills →</button>' : ''}</div>
+    </div>
+    <div class="card">
+      <h3>Pick the Job</h3>
+      <div class="hint">Each savings goal is a job. Bigger goals pay more but need more prep and cred. You can switch until the heist runs.</div>
+      ${state.buckets.length ? state.buckets.map(b => {
+        const bj = JOBS[jobIdx(b)], locked = state.cred < bj.cred, on = b.id === H.targetId;
+        return `<button class="job ${on ? 'on' : ''} ${locked ? 'locked' : ''}" data-act="pickJob" data-id="${b.id}" ${H.ran ? 'disabled' : ''} aria-pressed="${on}">
+          <span class="ic">${locked ? '🔒' : bj.icon}</span>
+          <span class="grow"><b>${esc(b.name)}</b><small>${esc(bj.label)} · goal ${money(b.goal)} · pays ${money(bj.base)}${locked ? ` · needs ${bj.cred} cred` : ''}</small></span>
+          ${on ? '<span class="pill purple">ON</span>' : ''}</button>`;
+      }).join('') : '<div class="muted">No savings goals yet. Add some in the Vault.</div>'}
+    </div>
+    <div class="card">
+      <h3>Crew Gear</h3>
+      <div class="hint">Spend cash on gear. Each level adds +${GEAR_BONUS}% to that stage, every week.</div>
+      ${T.pillars.map((p, i) => {
+        const lv = state.gear[i], max = lv >= GEAR_COST.length, cost = GEAR_COST[lv];
+        return `<div class="gear"><span>${p.icon} <b>${esc(T.prep[i])} gear</b> <small>Lv.${lv}/${GEAR_COST.length}</small></span>
+          <button class="btn sm ${max || state.cash < cost ? 'ghost' : ''}" data-act="buyGear" data-i="${i}" ${max ? 'disabled' : ''}>${max ? 'Maxed' : 'Upgrade ' + money(cost)}</button></div>`;
+      }).join('')}
+    </div>
+    <div class="card">
+      <h3>Heist Record</h3>
+      ${state.record.length ? state.record.slice().reverse().slice(0, 6).map(r => `<div class="rec"><span><b>${esc(r.name)}</b><br><small>Week of ${esc(r.week)}</small></span><span style="text-align:right"><b>${esc(r.grade)}</b><br><small>${r.cash ? '+' + money(r.cash) : '—'}</small></span></div>`).join('') : '<div class="muted">No heists yet. First one goes down Sunday.</div>'}
+    </div>`;
 }
 
-let raid = null;
-const raidMaxHp = () => 100 + (state.level - 1) * 15;
-function startRaid(i) {
-  if (raid) return toast('A raid is already running!', 'bad');
-  if (state.turf[i]) return toast('You already hold that block.');
-  const rv = th().rivals[i % 3], hp = raidMaxHp();
-  raid = { i, hp, max: hp, t: 30, combo: 0, last: 0, id: null };
-  $('#rEmoji').textContent = rv.emoji; $('#rEmoji').style.setProperty('--rc', rv.color);
-  $('#rName').textContent = rv.name; $('#rName').style.color = rv.color;
-  $('#rBlock').textContent = 'Raiding ' + th().blocks[i];
-  $('#raidPanel').hidden = false;
-  paintRaid();
-  go('turf'); window.scrollTo({ top: 0, behavior: 'smooth' });
-  raid.id = setInterval(() => { raid.t = Math.max(0, raid.t - 0.1); paintRaid(); if (raid.t <= 0) endRaid(false); }, 100);
+function runHeist() {
+  const H = state.heist, tgt = target();
+  if (H.ran) return toast('Already pulled this week.');
+  if (!tgt) return toast('Pick a job first.', 'bad');
+  if (!canRunToday()) return toast('Heists go down on Sunday.', 'bad');
+  if (state.cred < JOBS[jobIdx(tgt)].cred) return toast('Not enough cred for this job.', 'bad');
+  const J = job();
+  const stages = [0, 1, 2].map(i => { const o = odds(i); return { odds: o, ok: Math.random() * 100 < o }; });
+  const n = stages.filter(x => x.ok).length, P = PAYOUT[n];
+  const R = { name: tgt.name, n, stages, cash: Math.round(J.base * P.mult), cred: P.cred, xp: P.xp };
+  H.ran = true; H.result = R;   // lock the roll in before the reveal, so a refresh can't re-roll
+  state.cash += R.cash; state.cred += R.cred;
+  state.record.push({ week: H.week, name: tgt.name, grade: P.grade, cash: R.cash });
+  state.record = state.record.slice(-12);
+  gainXP(R.xp); save();
+  clearInterval(ui.revealTimer); ui.reveal = 0; render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  ui.revealTimer = setInterval(() => {
+    ui.reveal++; renderHeist();
+    if (ui.reveal >= 3) { clearInterval(ui.revealTimer); render(); toast(`💰 ${P.grade}: +${money(R.cash)} · +${R.cred} cred`, n >= 2 ? 'good' : ''); }
+  }, 900);
 }
-function paintRaid() {
-  if (!raid) return;
-  $('#rHp').style.width = Math.max(0, raid.hp / raid.max * 100) + '%';
-  $('#rHpTxt').textContent = `HP ${Math.max(0, Math.ceil(raid.hp))} / ${raid.max}`;
-  $('#rCombo').textContent = 'Combo x' + raid.combo;
-  const t = $('#rTimer'); t.textContent = raid.t.toFixed(1) + 's'; t.classList.toggle('low', raid.t <= 8);
-}
-function smack() {
-  if (!raid) return;
-  const now = performance.now();
-  raid.combo = now - raid.last < 1000 ? raid.combo + 1 : 1; raid.last = now;
-  raid.hp -= 6 + Math.min(state.ammo, 10) + Math.floor(raid.combo / 5);
-  const p = $('#raidPanel'); p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake');
-  paintRaid();
-  if (raid.hp <= 0) endRaid(true);
-}
-function endRaid(win, quiet) {
-  if (!raid) return;
-  clearInterval(raid.id);
-  const i = raid.i; raid = null;
-  $('#raidPanel').hidden = true;
-  if (win) {
-    state.turf[i] = true; state.cash += 75; state.cred += 20;
-    toast(`🏴 ${th().blocks[i]} is yours! +$75 · +20 cred · +45 XP`, 'good');
-    gainXP(45);
-  } else if (!quiet) toast('⏱️ Time up. The rivals held the block.', 'bad');
-  save(); render();
+function plannerLine() {   // the pet comments on prep half the time
+  const T = th(), H = state.heist;
+  if (Math.random() < .5 || H.ran) return pick(T.lines);
+  if (!target()) return "We need a job, boss. Pick a target on the Heist tab.";
+  let w = 0; [1, 2].forEach(i => { if (fill(i) < fill(w)) w = i; });
+  if (fill(w) >= 1) return "Prep's solid. Sunday we eat.";
+  return `Our ${T.prep[w]} is thin. Hit some ${T.pillars[w].name} habits.`;
 }
 
 /* ---------- render orchestration ---------- */
 function render(skip) {
-  const views = { crib: renderCrib, habits: renderHabits, vault: renderVault, settings: renderSettings };
+  const views = { crib: renderCrib, habits: renderHabits, vault: renderVault, heist: renderHeist, settings: renderSettings };
   Object.keys(views).forEach(k => { if (k !== skip) views[k](); });
-  renderTurf();
   $$('#themePills .pill-btn').forEach(b => b.classList.toggle('on', b.dataset.theme === state.theme));
   $$('#nav button').forEach(b => b.classList.toggle('on', ui.screen !== 'settings' && b.dataset.tab === ui.screen));
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + ui.screen));
@@ -659,7 +667,6 @@ function render(skip) {
 function go(tab) {
   ui.screen = tab; if (tab !== 'settings') ui.last = tab;
   render();
-  if (tab === 'turf') ensureMap();
   window.scrollTo(0, 0);
 }
 
@@ -675,11 +682,10 @@ function switchTheme(t) {
   save(); render();
   toast('Switched to ' + th().label, 'good');
 }
+function stopReveal() { clearInterval(ui.revealTimer); ui.reveal = 3; }
 function resetAll() {
-  if (raid) endRaid(false, true);
+  stopReveal(); ui.testHeist = false;
   state = fresh(); ui.say = pick(th().lines); ui.vtab = 'bills';
-  if (map) moveTo(state.userCoords.slice());
-  $('#lootCard').textContent = '📦 Walk to drop loot. A chest lands every 100m.';
   save(); go('crib'); toast('Save wiped. Fresh start.', 'good');
 }
 function disarm() { clearTimeout(ui.armTimer); ui.armed = false; const b = $('#resetBtn'); b.textContent = '↺'; b.classList.remove('armed'); }
@@ -694,19 +700,23 @@ const actions = {
     else { disarm(); resetAll(); }
   },
   pet: () => {
-    ui.say = pick(th().lines); gainXP(2); save(); render();
+    ui.say = plannerLine(); gainXP(2); save(); render();
     petBtn.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.28) rotate(-6deg)' }, { transform: 'scale(1)' }], { duration: 240 });
   },
-  jail: () => { state.jailed = !state.jailed; save(); render(); toast(state.jailed ? '🔒 Jail test: ON' : '🔓 Bail skipped'); },
   habit: el => {
     const h = state.habits.find(x => x.id === el.dataset.id); if (!h) return;
+    const R = HABIT_REWARD, H = state.heist, prepName = th().prep[h.pillar];
     h.done = !h.done;
     if (h.done) {
-      state.cash += 25; state.ammo += 2; state.cred += 5;
-      if (state.jailed) { state.jailed = false; toast('🔓 Bail posted! You are out of Pocket Jail.', 'good'); }
-      toast('+$25 · +2 ammo · +5 cred · +25 XP', 'good');
-      gainXP(25);
-    } else { state.cash = Math.max(0, state.cash - 25); state.ammo = Math.max(0, state.ammo - 2); toast('Habit unchecked. Cash and ammo reversed.'); }
+      state.cash += R.cash; state.cred += R.cred;
+      if (!H.ran) H.prep[h.pillar]++;
+      toast(`${H.ran ? '' : `+1 ${prepName} · `}+$${R.cash} · +${R.cred} cred · +${R.xp} XP`, 'good');
+      gainXP(R.xp);
+    } else {
+      state.cash = Math.max(0, state.cash - R.cash); state.cred = Math.max(0, state.cred - R.cred);
+      if (!H.ran) H.prep[h.pillar] = Math.max(0, H.prep[h.pillar] - 1);
+      toast('Habit unchecked. Rewards and prep reversed.');
+    }
     save(); render();
   },
   addHabit: () => {
@@ -731,14 +741,31 @@ const actions = {
     save(); render(); toast('Bill added', 'good');
   },
   delBill: el => { state.bills = state.bills.filter(b => b.id !== el.dataset.id); save(); render(); },
-  locate, walk,
-  raid: el => startRaid(parseInt(el.dataset.i, 10)),
-  raidRandom: () => {
-    const open = state.turf.map((v, i) => v ? -1 : i).filter(i => i >= 0);
-    if (!open.length) return toast('Every block is yours. 👑', 'good');
-    startRaid(pick(open));
+  pickJob: el => {
+    if (state.heist.ran) return;
+    const b = state.buckets.find(x => x.id === el.dataset.id); if (!b) return;
+    const J = JOBS[jobIdx(b)];
+    if (state.cred < J.cred) return toast(`${J.label} needs ${J.cred} cred. You have ${Math.round(state.cred)}.`, 'bad');
+    state.heist.targetId = b.id; save(); render(); toast(`🎯 Job set: ${J.label} for ${b.name}`, 'good');
   },
-  smack, retreat: () => { endRaid(false, true); toast('Retreated.'); },
+  runHeist,
+  buyGear: el => {
+    const i = parseInt(el.dataset.i, 10), lv = state.gear[i];
+    if (!(i >= 0 && i < 3) || lv >= GEAR_COST.length) return;
+    const cost = GEAR_COST[lv];
+    if (state.cash < cost) return toast(`Need ${money(cost)}. You have ${money(state.cash)}.`, 'bad');
+    state.cash -= cost; state.gear[i]++; save(); render();
+    toast(`🔧 ${th().prep[i]} gear Lv.${state.gear[i]}: +${GEAR_BONUS}% odds`, 'good');
+  },
+  testHeist: () => { ui.testHeist = !ui.testHeist; render(); toast(ui.testHeist ? '🧪 Heist unlocked for today' : 'Heist back to Sunday only'); },
+  replayHeist: () => {
+    const H = state.heist;
+    if (!H.ran) return toast("This week's heist hasn't run yet.");
+    stopReveal();
+    state.cash = Math.max(0, state.cash - H.result.cash); state.cred = Math.max(0, state.cred - H.result.cred);
+    H.ran = false; H.result = null; state.record.pop();
+    save(); render(); toast('Heist reset. Payout taken back, prep kept.');
+  },
   copySave: () => {
     const json = JSON.stringify(state), out = $('#saveOut');
     const fallback = () => { out.hidden = false; out.value = json; out.focus(); out.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} toast(ok ? '📋 Save copied' : 'Select the text above and copy it.', ok ? 'good' : ''); };
@@ -751,9 +778,8 @@ const actions = {
     try {
       const o = JSON.parse(raw);
       if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('bad');
-      if (raid) endRaid(false, true);
-      state = normalize(o); ui.say = pick(th().lines);
-      if (map) moveTo(state.userCoords.slice());
+      stopReveal();
+      state = normalize(o); rollDay(); ui.say = pick(th().lines);
       save(); render(); toast('💾 Save loaded', 'good');
     } catch (e) { toast('Invalid save JSON.', 'bad'); }
   }
@@ -781,7 +807,6 @@ document.addEventListener('change', e => {  // settings overrides
   if (!f || f === 'saved' || f === 'goal') return;
   if (f === 'petName') state.petName = t.value.trim().slice(0, 20) || th().pet.defaultName;
   else if (f === 'cash') state.cash = Math.round(num(t.value));
-  else if (f === 'ammo') state.ammo = Math.round(num(t.value));
   else if (f === 'cred') state.cred = Math.round(num(t.value));
   else if (f === 'billAmt') { const b = state.bills.find(x => x.id === t.dataset.id); if (b) b.amount = num(t.value); }
   save(); render('settings');
@@ -796,7 +821,7 @@ const bootMsg = rollDay();
 save();
 render();
 if (bootMsg) toast(bootMsg, 'bad');
-window.__ps = { get state() { return state; }, get raid() { return raid; } };  // debug handle
+window.__ps = { get state() { return state; }, ui };  // debug handle
 })();
 </script>
 </body>
