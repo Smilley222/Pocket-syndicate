@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b12">
+<title>Pocket Syndicate V2</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{
+  --bg:#0b0b12;--surface:#161622;--surface-2:#1f1f30;
+  --accent:#9333ea;--accent-hi:#c084fc;
+  --green:#22c55e;--red:#ef4444;--yellow:#facc15;--blue:#38bdf8;
+  --text:#f1f1f8;--muted:#8b8ba3;--line:#2a2a40;--r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:#07070c}
+body{margin:0;background:#07070c;color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--accent-hi);outline-offset:2px}
+h2{margin:4px 0 12px;font-size:20px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+h3{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+small,.muted{color:var(--muted)}
+b{font-weight:700}
+
+#app{max-width:440px;min-height:100vh;margin:0 auto;background:var(--bg);position:relative;padding-bottom:92px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+
+/* header */
+#top{position:sticky;top:0;z-index:50;background:rgba(11,11,18,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 14px 10px}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hrow+.hrow{margin-top:8px}
+.brand{font-weight:900;font-size:15px;letter-spacing:.14em}
+.brand em{font-style:normal;color:var(--accent-hi)}
+.v2{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--accent);font-size:11px;letter-spacing:.06em;vertical-align:2px}
+.pills{display:flex;gap:6px}
+.pill-btn{padding:6px 14px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--muted)}
+.pill-btn.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 14px rgba(147,51,234,.45)}
+.ibtn{min-width:38px;height:34px;padding:0 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font-size:16px}
+.ibtn.on{border-color:var(--accent);background:rgba(147,51,234,.25)}
+.ibtn.armed{background:var(--red);border-color:var(--red);font-size:13px;font-weight:800}
+
+/* shell */
+.view{display:none;padding:14px}
+.view.on{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 16px;border-radius:12px;background:var(--accent);font-weight:700;color:#fff}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--surface-2);border:1px solid var(--line)}
+.btn.danger{background:var(--red)}
+.btn.sm{min-height:34px;padding:5px 12px;font-size:13px}
+.btn.full{width:100%}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:.06em;background:var(--surface-2);border:1px solid var(--line)}
+.pill.green{color:var(--green);border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.1)}
+.pill.red{color:var(--red);border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.1)}
+.pill.purple{color:var(--accent-hi);border-color:rgba(147,51,234,.6);background:rgba(147,51,234,.15)}
+
+/* bars */
+.bar{height:9px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent-hi));transition:width .3s}
+.bar.green>i{background:linear-gradient(90deg,#16a34a,var(--green))}
+.bar.blue>i{background:linear-gradient(90deg,#0ea5e9,var(--blue))}
+.bar.red>i{background:linear-gradient(90deg,#b91c1c,var(--red))}
+.bar.big{height:16px}
+
+/* crib */
+.pet{text-align:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 28%,rgba(147,51,234,.28),transparent 62%),var(--surface)}
+.theme-tag{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-hi);font-weight:800}
+#petSlot{height:110px;display:flex;align-items:center;justify-content:center;margin:6px 0}
+#petWrap{animation:float 3s ease-in-out infinite}
+#petBtn{font-size:78px;line-height:1;filter:drop-shadow(0 6px 18px rgba(147,51,234,.55));padding:4px 10px;border-radius:24px}
+.jail-badge{position:absolute;top:70px;left:calc(50% + 28px);font-size:26px}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.petname{font-size:22px;font-weight:900}
+.lvl{margin-left:8px;padding:2px 9px;border-radius:99px;background:var(--accent);font-size:12px;font-weight:800;vertical-align:3px}
+.species{margin:2px 0 8px;color:var(--muted);font-size:13px}
+.tier{display:inline-block;margin:2px 0 10px;padding:4px 12px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);font-size:12px;font-weight:700}
+.xp-row{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:700;letter-spacing:.06em}
+.bubble{position:relative;margin-top:14px;padding:10px 14px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;font-size:14px;font-style:italic}
+.bubble:before{content:"";position:absolute;top:-7px;left:50%;margin-left:-7px;width:12px;height:12px;background:var(--surface-2);border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}
+.banner{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;margin-bottom:12px;font-size:14px}
+.banner .ic{font-size:22px}
+.banner.jail{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.55)}
+.banner.bills{background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.5)}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center}
+.stat small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.stat b{display:block;font-size:22px;margin-top:2px}
+.stat.cash b{color:var(--green)}.stat.ammo b{color:var(--yellow)}.stat.cred b{color:var(--accent-hi)}
+
+/* habits & vault rows */
+.item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;margin-bottom:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.item small{display:block;font-size:12px}
+.item.done{border-color:rgba(34,197,94,.55);background:rgba(34,197,94,.07)}
+.item.done b{text-decoration:line-through;color:var(--muted)}
+.chk{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;color:#06220f}
+.item.done .chk{background:var(--green);border-color:var(--green)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:12px}
+.seg button{padding:10px;border-radius:10px;font-weight:700;color:var(--muted)}
+.seg button.on{background:var(--accent);color:#fff}
+.hint{font-size:12px;color:var(--muted);margin:-4px 0 12px}
+.bigmoney{font-size:28px;font-weight:900}
+input[type=text],input[type=number],select{width:100%;min-height:42px;padding:8px 12px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;color:var(--text)}
+input::placeholder{color:#5f5f7a}
+select{appearance:none;-webkit-appearance:none}
+.fld{display:block;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.fld input,.fld select{margin-top:4px;text-transform:none;letter-spacing:0;font-weight:400;font-size:15px}
+.del{flex:none;width:34px;height:34px;border-radius:10px;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.5);color:var(--red);font-size:18px;font-weight:800}
+.addform{display:grid;gap:8px}
+.bedit{display:grid;grid-template-columns:1fr 88px 34px;gap:8px;align-items:center;margin-bottom:8px}
+.bedit .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* turf */
+#mapCard{position:relative;z-index:0;isolation:isolate;padding:8px}
+#map{height:250px;border-radius:12px;background:#0d0d16}
+.leaflet-tile-pane{filter:invert(100%) hue-rotate(190deg) brightness(85%) contrast(95%) saturate(110%)}
+.leaflet-container{background:#0b0b12;font:inherit}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--surface);color:var(--text)}
+.pdot{width:22px;height:22px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 0 0 0 rgba(147,51,234,.7);animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 16px rgba(147,51,234,0)}100%{box-shadow:0 0 0 0 rgba(147,51,234,0)}}
+.cdot{width:26px;height:26px;border-radius:8px;background:var(--surface);border:2px solid var(--yellow);display:flex;align-items:center;justify-content:center;font-size:14px}
+#mapFallback{padding:30px 14px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
+.mapbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.loot{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font-size:13px}
+.blocks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.blk{display:flex;flex-direction:column;gap:6px;justify-content:space-between;min-height:104px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--surface)}
+.blk.held{border-color:var(--accent);background:linear-gradient(160deg,rgba(147,51,234,.28),rgba(147,51,234,.06))}
+.blk.contested{border-color:var(--red);background:linear-gradient(160deg,rgba(239,68,68,.2),rgba(239,68,68,.04))}
+.blk small{font-size:12px}
+.raid{border-color:var(--red);background:linear-gradient(180deg,rgba(239,68,68,.12),var(--surface))}
+.raid.shake{animation:shake .18s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px) rotate(-.6deg)}75%{transform:translateX(7px) rotate(.6deg)}}
+.rv{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--surface-2);border:2px solid var(--rc,var(--red))}
+.timer{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--red)}
+.smack{width:100%;margin-top:12px;min-height:96px;border-radius:18px;background:linear-gradient(135deg,var(--accent),#db2777);font-size:24px;font-weight:900;letter-spacing:.08em;color:#fff;box-shadow:0 8px 24px rgba(147,51,234,.4);user-select:none;-webkit-user-select:none}
+.smack:active{transform:scale(.96)}
+
+/* nav & toast */
+#nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;z-index:60;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(22,22,34,.97);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+#nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;border-radius:12px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+#nav button span{font-size:21px;line-height:1}
+#nav button.on{color:#fff;background:rgba(147,51,234,.22)}
+#toasts{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);width:calc(100% - 28px);max-width:410px;z-index:2000;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.toast{padding:10px 14px;border-radius:12px;background:#2a2a40;border:1px solid #3a3a58;box-shadow:0 6px 20px rgba(0,0,0,.5);font-size:14px;font-weight:600;animation:tin .2s ease-out}
+.toast.good{border-color:rgba(34,197,94,.7)}
+.toast.bad{border-color:rgba(239,68,68,.7)}
+.toast.out{opacity:0;transform:translateY(8px);transition:.25s}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){#petWrap,.pdot{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="hrow">
+      <div class="brand">POCKET <em>SYNDICATE</em><span class="v2">V2</span></div>
+    </div>
+    <div class="hrow">
+      <div class="pills" id="themePills">
+        <button class="pill-btn" data-act="theme" data-theme="public">Public</button>
+        <button class="pill-btn" data-act="theme" data-theme="founders">Founder</button>
+      </div>
+      <div class="pills">
+        <button class="ibtn" id="gearBtn" data-act="settings" aria-label="Settings" aria-pressed="false">⚙️</button>
+        <button class="ibtn" id="resetBtn" data-act="reset" aria-label="Reset save">↺</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="view" id="v-crib"></section>
+    <section class="view" id="v-habits"></section>
+    <section class="view" id="v-vault"></section>
+    <section class="view" id="v-turf">
+      <div id="raidPanel" class="card raid" hidden>
+        <div class="row">
+          <div class="rv" id="rEmoji">👾</div>
+          <div class="grow"><b id="rName">Rival</b><br><small id="rBlock"></small></div>
+          <div class="timer" id="rTimer">30.0</div>
+        </div>
+        <div class="bar big red" style="margin-top:12px"><i id="rHp" style="width:100%"></i></div>
+        <div class="row between" style="margin-top:6px;font-size:13px;font-weight:700"><span id="rHpTxt">HP</span><span id="rCombo" style="color:var(--yellow)">Combo x0</span></div>
+        <button class="smack" id="smackBtn" data-act="smack">SMACK 'EM</button>
+        <button class="btn ghost sm full" style="margin-top:8px" data-act="retreat">Retreat</button>
+      </div>
+
+      <h2 id="turfTitle">Turf</h2>
+      <div class="card" id="mapCard">
+        <div id="map"></div>
+        <div id="mapFallback" hidden>🛰️ Map unavailable offline.<br><small>The Walk simulator and loot still work.</small></div>
+        <div class="mapbtns">
+          <button class="btn ghost" data-act="locate">📍 Locate GPS</button>
+          <button class="btn" data-act="walk">🥾 Walk +50m</button>
+        </div>
+        <div class="loot" id="lootCard">📦 Walk to drop loot. A chest lands every 100m.</div>
+        <div style="margin-top:10px">
+          <div class="row between" style="font-size:12px;margin-bottom:4px"><small id="walkTxt"></small><small id="walkNext"></small></div>
+          <div class="bar blue"><i id="walkBar"></i></div>
+        </div>
+      </div>
+
+      <div class="row between" style="margin:4px 0 8px"><h3 style="margin:0">Block Control</h3><button class="btn sm danger" data-act="raidRandom">⚔️ Random Raid</button></div>
+      <div class="blocks" id="turfGrid"></div>
+    </section>
+    <section class="view" id="v-settings"></section>
+  </main>
+
+  <nav id="nav" aria-label="Main">
+    <button data-act="tab" data-tab="crib"><span>🏠</span>Crib</button>
+    <button data-act="tab" data-tab="habits"><span>✅</span>Habits</button>
+    <button data-act="tab" data-tab="vault"><span>🏦</span>Vault</button>
+    <button data-act="tab" data-tab="turf"><span>🗺️</span>Turf</button>
+  </nav>
+  <div id="toasts" aria-live="polite"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- helpers ---------- */
+const KEY = 'pocket_syndicate_v2';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 9);
+const money = n => '$' + Math.round(n).toLocaleString('en-US');
+const num = (v, min = 0, fb = 0) => { v = parseFloat(v); return Number.isFinite(v) ? Math.max(min, v) : fb; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const tierIdx = (v, th) => th.reduce((acc, t, i) => v >= t ? i : acc, 0);
+const CRIB_AT = [0, 35, 80], STASH_AT = [0, 600, 1500];
+const HOME = [45.5017, -73.5673];
+
+/* ---------- themes ---------- */
+const THEMES = {
+  public: {
+    label: 'Public Edition', pill: 'Public',
+    pet: { emoji: '🦝', title: '🦝 Alley Raccoon', defaultName: 'Bandit' },
+    crib: ['Leaky Basement', 'Neon Loft', 'Cyber Penthouse'],
+    stash: ['Taped Shoebox', 'Purple Safe', 'Gold Vault Door'],
+    blocks: ['Downtown', 'The Park', 'Waterfront', 'Suburbs'],
+    pillars: [
+      { name: 'The Grind', sub: 'Cash', icon: '💼' },
+      { name: 'The Muscle', sub: 'Stamina', icon: '💪' },
+      { name: 'The Recharge', sub: 'Shield', icon: '🛡️' }
+    ],
+    habits: [['Deep work block', 0], ['Move your body 20 min', 1], ['Lights out by 11pm', 2]],
+    bills: [['Rent', 850], ['Phone', 50], ['Internet', 55], ['Hydro', 70]],
+    buckets: [['Emergency Fund', 250, 2000], ['Fun Money', 80, 300], ['Big Move', 120, 1500]],
+    rivals: [
+      { name: 'Doomscroll Mafia', color: '#38bdf8', emoji: '📱' },
+      { name: 'Burnout Brigade', color: '#ef4444', emoji: '🔥' },
+      { name: 'Slump Syndicate', color: '#94a3b8', emoji: '🛋️' }
+    ],
+    loot: ['Street Drop', 'Park Stash', 'Trail Vault'],
+    lines: ["Trash day is the best day. Let's work.", "Check those habits or I start raiding the fridge.", "Boss, the Doomscroll Mafia is getting bold.", "One more rep and I'll respect you.", "I found a french fry. We're rich."]
+  },
+  founders: {
+    label: "Founder's Edition", pill: 'Founder',
+    pet: { emoji: '👾', title: '👾 GN Crewneck Gremlin', defaultName: 'Gizmo' },
+    crib: ['T420 on a Milk Crate', 'Nitro 5 Dual-Monitor Rig', 'Garage Numérique Penthouse'],
+    stash: ['Taped Ventoy Case', 'Matte Black Safe', 'VaultSec Gold Door'],
+    blocks: ['The Atelier', 'The Lab', 'Riverwalk', 'Server Strip'],
+    pillars: [
+      { name: 'The Lab', sub: 'Compute', icon: '🧪' },
+      { name: 'The Hustle', sub: 'Cash', icon: '💸' },
+      { name: 'The Fuel', sub: 'Stamina', icon: '⚡' }
+    ],
+    habits: [['Godot commit / GEO CORE', 0], ['Garage Numérique / repair task', 1], ['Push/Pull/Legs calisthenics', 2]],
+    bills: [['Rent', 850], ['Phone', 50], ['Internet', 55], ['Hosting + domains', 15]],
+    buckets: [['Emergency Fund', 250, 2000], ['Repair Starter Kit', 120, 600], ['Hardware Upgrade', 90, 1200], ['Launch Fund', 60, 1000]],
+    rivals: [
+      { name: 'Scope Creep Syndicate', color: '#facc15', emoji: '🐙' },
+      { name: 'Burnout Brigade', color: '#ef4444', emoji: '🔥' },
+      { name: 'Corporate Cartel', color: '#94a3b8', emoji: '🏢' }
+    ],
+    loot: ['Street Dead-Drop', 'Park Cache', 'Trail Boss Vault'],
+    lines: ["Commit something. Anything.", "The Nitro fans are screaming. So am I.", "Scope creep spotted on Riverwalk, boss.", "Push, pull, legs, repeat.", "Ship it. Fix it in v2."]
+  }
+};
+const JAIL_LINE = "Boss... we're behind bars. Check a habit to post bail.";
+
+/* ---------- state ---------- */
+const themeData = t => {
+  const T = THEMES[t];
+  return {
+    petName: T.pet.defaultName,
+    habits: T.habits.map(([title, pillar]) => ({ id: uid(), title, pillar, done: false })),
+    bills: T.bills.map(([name, amount]) => ({ id: uid(), name, amount, paid: false })),
+    buckets: T.buckets.map(([name, saved, goal]) => ({ id: uid(), name, saved, goal })),
+    day: today()
+  };
+};
+const fresh = () => Object.assign({
+  theme: 'public', cash: 100, ammo: 5, cred: 10, xp: 0, level: 1, jailed: false,
+  turf: [true, true, false, false], distanceWalked: 0, nextChestAt: 100, userCoords: HOME.slice(),
+  lastDay: today(), stash: {}
+}, themeData('public'));
+
+function normalize(o) {
+  const s = fresh();
+  if (!o || typeof o !== 'object') return s;
+  if (THEMES[o.theme]) s.theme = o.theme;
+  s.cash = num(o.cash, 0, s.cash); s.ammo = Math.round(num(o.ammo, 0, s.ammo)); s.cred = Math.round(num(o.cred, 0, s.cred));
+  s.xp = Math.min(99, num(o.xp, 0, 0)); s.level = Math.max(1, Math.round(num(o.level, 1, 1)));
+  s.jailed = !!o.jailed;
+  if (Array.isArray(o.turf) && o.turf.length === 4) s.turf = o.turf.map(Boolean);
+  s.distanceWalked = num(o.distanceWalked, 0, 0);
+  s.nextChestAt = num(o.nextChestAt, 100, 100);
+  if (s.nextChestAt <= s.distanceWalked) s.nextChestAt = (Math.floor(s.distanceWalked / 100) + 1) * 100;
+  if (Array.isArray(o.userCoords) && o.userCoords.length === 2 && o.userCoords.every(Number.isFinite)) s.userCoords = o.userCoords.slice();
+  s.lastDay = typeof o.lastDay === 'string' ? o.lastDay : today();
+  const cleanData = d => {
+    if (!d || typeof d !== 'object') return null;
+    return {
+      petName: String(d.petName || '').slice(0, 20) || null,
+      habits: Array.isArray(d.habits) ? d.habits.map(h => ({ id: String(h.id || uid()), title: String(h.title || 'Habit').slice(0, 60), pillar: [0, 1, 2].includes(h.pillar) ? h.pillar : 0, done: !!h.done })) : null,
+      bills: Array.isArray(d.bills) ? d.bills.map(b => ({ id: String(b.id || uid()), name: String(b.name || 'Bill').slice(0, 40), amount: num(b.amount), paid: !!b.paid })) : null,
+      buckets: Array.isArray(d.buckets) ? d.buckets.map(b => ({ id: String(b.id || uid()), name: String(b.name || 'Bucket').slice(0, 40), saved: num(b.saved), goal: num(b.goal) })) : null,
+      day: typeof d.day === 'string' ? d.day : today()
+    };
+  };
+  const dflt = themeData(s.theme), cur = cleanData(o);
+  s.petName = cur.petName || dflt.petName; s.habits = cur.habits || dflt.habits; s.bills = cur.bills || dflt.bills; s.buckets = cur.buckets || dflt.buckets;
+  s.stash = {};
+  if (o.stash && typeof o.stash === 'object') Object.keys(THEMES).forEach(k => { if (k !== s.theme) { const c = cleanData(o.stash[k]); if (c && c.habits && c.bills && c.buckets) { c.petName = c.petName || THEMES[k].pet.defaultName; s.stash[k] = c; } } });
+  return s;
+}
+function load() { try { const r = localStorage.getItem(KEY); return r ? normalize(JSON.parse(r)) : fresh(); } catch (e) { return fresh(); } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage blocked: run in memory */ } }
+
+let state = load();
+const th = () => THEMES[state.theme];
+const ui = { screen: 'crib', last: 'crib', vtab: 'bills', say: null, armed: false, armTimer: null };
+ui.say = pick(th().lines);
+
+/* ---------- toast ---------- */
+function toast(msg, kind = '') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind; el.textContent = msg;
+  const box = $('#toasts'); box.appendChild(el);
+  while (box.children.length > 3) box.firstChild.remove();
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }, 2600);
+}
+
+/* ---------- game logic ---------- */
+function gainXP(n) {
+  state.xp += n;
+  while (state.xp >= 100) {
+    state.xp -= 100; state.level++; state.cash += 50;
+    toast(`⬆️ LEVEL UP! Lv.${state.level} · +$50`, 'good');
+  }
+}
+function rollDay() {
+  const t = today();
+  if (state.lastDay === t) return null;
+  let msg = null;
+  const hadDone = state.habits.some(h => h.done);
+  if (state.habits.length && !hadDone) {
+    state.jailed = true;
+    const held = state.turf.map((v, i) => v ? i : -1).filter(i => i >= 0);
+    if (held.length) state.turf[pick(held)] = false;
+    msg = 'You skipped a whole day. Pocket Jail, and rivals took a block.';
+  }
+  state.habits.forEach(h => h.done = false);
+  state.lastDay = t;
+  return msg;
+}
+
+/* ---------- renderers ---------- */
+const petWrap = document.createElement('div');
+petWrap.id = 'petWrap';
+const petBtn = document.createElement('button');
+petBtn.id = 'petBtn'; petBtn.dataset.act = 'pet';
+petWrap.appendChild(petBtn);
+
+function renderCrib() {
+  const T = th();
+  const doneN = state.habits.filter(h => h.done).length, total = state.habits.length;
+  const held = state.turf.filter(Boolean).length;
+  const unpaid = state.bills.filter(b => !b.paid).length;
+  const tier = tierIdx(state.cred, CRIB_AT);
+  const tierIcons = ['🏚️', '🌃', '🏙️'];
+  const pct = Math.round(((doneN + held) / (total + 4)) * 100);
+  petBtn.textContent = T.pet.emoji; petBtn.setAttribute('aria-label', 'Pet ' + state.petName);
+  $('#v-crib').innerHTML = `
+    ${state.jailed ? `<div class="banner jail"><span class="ic">🚔</span><div class="grow"><b>Pocket Jail</b><br><small>Check any habit to post bail.</small></div><button class="btn sm danger" data-act="goto" data-tab="habits">Habits →</button></div>` : ''}
+    ${unpaid ? `<div class="banner bills"><span class="ic">🧾</span><div class="grow"><b>${unpaid} unpaid bill${unpaid > 1 ? 's' : ''}</b><br><small>Clear them for cash, cred and XP.</small></div><button class="btn sm" style="background:var(--yellow);color:#201a00" data-act="goto" data-tab="vault">Vault →</button></div>` : ''}
+    <div class="card pet">
+      <div class="theme-tag">${esc(T.label)}</div>
+      <div id="petSlot"></div>
+      ${state.jailed ? '<div class="jail-badge" aria-hidden="true">⛓️</div>' : ''}
+      <div><span class="petname">${esc(state.petName)}</span><span class="lvl">Lv.${state.level}</span></div>
+      <div class="species">${esc(T.pet.title)}</div>
+      <div class="tier">${tierIcons[tier]} ${esc(T.crib[tier])}</div>
+      <div class="xp-row"><span>XP</span><span>${Math.floor(state.xp)} / 100</span></div>
+      <div class="bar" role="progressbar" aria-valuenow="${Math.floor(state.xp)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${state.xp}%"></i></div>
+      <div class="bubble">${esc(state.jailed ? JAIL_LINE : ui.say)}</div>
+    </div>
+    <div class="grid3" style="margin-bottom:12px">
+      <div class="stat cash"><small>Cash</small><b>${money(state.cash)}</b></div>
+      <div class="stat ammo"><small>Ammo</small><b>${Math.round(state.ammo)}</b></div>
+      <div class="stat cred"><small>Cred</small><b>${Math.round(state.cred)}</b></div>
+    </div>
+    <div class="card">
+      <h3>Today's Momentum</h3>
+      <div class="row between" style="margin-bottom:8px"><b>${doneN}/${total} habits · ${held}/4 blocks</b><span class="muted">${pct}%</span></div>
+      <div class="bar green"><i style="width:${pct}%"></i></div>
+      <button class="btn ghost sm" style="margin-top:12px" data-act="jail">${state.jailed ? '🔓 Skip Bail' : '🔒 Test Jail'}</button>
+    </div>`;
+  $('#petSlot').appendChild(petWrap);
+}
+
+function renderHabits() {
+  const T = th();
+  $('#v-habits').innerHTML = `
+    <h2>Daily Habits</h2>
+    <div class="hint">Each check: +$25 · +2 ammo · +5 cred · +25 XP</div>
+    ${state.habits.length ? state.habits.map(h => {
+      const p = T.pillars[h.pillar] || T.pillars[0];
+      return `<button class="item ${h.done ? 'done' : ''}" data-act="habit" data-id="${h.id}" aria-pressed="${h.done}">
+        <span class="chk">${h.done ? '✓' : ''}</span>
+        <span class="grow"><b>${esc(h.title)}</b><small>${p.icon} ${esc(p.name)} · ${esc(p.sub)}</small></span>
+      </button>`;
+    }).join('') : '<div class="card muted">No habits yet. Add one below.</div>'}
+    <div class="card addform" style="margin-top:12px">
+      <h3>New habit</h3>
+      <input type="text" id="newHabit" maxlength="60" placeholder="What are you grinding?" aria-label="Habit title" data-enter="addHabit">
+      <select id="newPillar" aria-label="Pillar">${T.pillars.map((p, i) => `<option value="${i}">${p.icon} ${esc(p.name)} (${esc(p.sub)})</option>`).join('')}</select>
+      <button class="btn full" data-act="addHabit">+ Add Habit</button>
+    </div>`;
+}
+
+const bucketPct = b => b.goal > 0 ? Math.min(100, Math.round(b.saved / b.goal * 100)) : 0;
+function renderVault() {
+  const T = th();
+  const total = state.bills.reduce((a, b) => a + b.amount, 0);
+  const paid = state.bills.filter(b => b.paid).reduce((a, b) => a + b.amount, 0);
+  const saved = state.buckets.reduce((a, b) => a + b.saved, 0);
+  const st = tierIdx(saved, STASH_AT), stIcons = ['📦', '🔐', '🏆'];
+  let body;
+  if (ui.vtab === 'bills') {
+    const pct = total ? Math.round(paid / total * 100) : 0;
+    body = `
+      <div class="card">
+        <div class="row between"><h3 style="margin:0">Paid this cycle</h3><b>${money(paid)} / ${money(total)}</b></div>
+        <div class="bar green" style="margin-top:10px"><i style="width:${pct}%"></i></div>
+      </div>
+      <div class="hint">Mark a bill paid: +$40 · +15 cred · +30 XP</div>
+      ${state.bills.length ? state.bills.map(b => `
+        <button class="item ${b.paid ? 'done' : ''}" data-act="bill" data-id="${b.id}" aria-pressed="${b.paid}">
+          <span class="grow"><b>${esc(b.name)}</b><small>${money(b.amount)}</small></span>
+          <span class="pill ${b.paid ? 'green' : 'red'}">${b.paid ? 'PAID' : 'DUE'}</span>
+        </button>`).join('') : '<div class="card muted">No bills. Add some in Settings.</div>'}`;
+  } else {
+    body = `
+      <div class="card">
+        <div class="row between"><div><small>TOTAL SAVED</small><div class="bigmoney" id="totSaved">${money(saved)}</div></div>
+        <span class="pill purple" id="stashTier" style="font-size:12px;padding:5px 12px">${stIcons[st]} ${esc(T.stash[st])}</span></div>
+      </div>
+      ${state.buckets.map(b => `
+        <div class="card" data-bucket="${b.id}">
+          <div class="row between"><b>${esc(b.name)}</b><span class="pill purple" id="bp-${b.id}">${bucketPct(b)}%</span></div>
+          <div class="bar blue" style="margin:10px 0"><i id="bb-${b.id}" style="width:${bucketPct(b)}%"></i></div>
+          <div class="grid2">
+            <label class="fld">Saved $<input type="number" inputmode="decimal" min="0" step="1" value="${b.saved}" data-field="saved" data-id="${b.id}"></label>
+            <label class="fld">Goal $<input type="number" inputmode="decimal" min="0" step="1" value="${b.goal}" data-field="goal" data-id="${b.id}"></label>
+          </div>
+        </div>`).join('')}`;
+  }
+  $('#v-vault').innerHTML = `
+    <h2>Vault</h2>
+    <div class="seg">
+      <button class="${ui.vtab === 'bills' ? 'on' : ''}" data-act="vtab" data-v="bills">Mandatory Bills</button>
+      <button class="${ui.vtab === 'stash' ? 'on' : ''}" data-act="vtab" data-v="stash">Savings Stash</button>
+    </div>${body}`;
+}
+function patchSavings(id) {
+  const b = state.buckets.find(x => x.id === id); if (!b) return;
+  const p = bucketPct(b);
+  const e1 = $('#bp-' + id), e2 = $('#bb-' + id);
+  if (e1) e1.textContent = p + '%'; if (e2) e2.style.width = p + '%';
+  const saved = state.buckets.reduce((a, x) => a + x.saved, 0);
+  const st = tierIdx(saved, STASH_AT);
+  const t = $('#totSaved'); if (t) t.textContent = money(saved);
+  const tt = $('#stashTier'); if (tt) tt.textContent = ['📦', '🔐', '🏆'][st] + ' ' + th().stash[st];
+}
+
+function renderSettings() {
+  $('#v-settings').innerHTML = `
+    <h2>Settings</h2>
+    <div class="card">
+      <h3>Pet &amp; Stats Override</h3>
+      <label class="fld">Pet name<input type="text" maxlength="20" value="${esc(state.petName)}" data-field="petName"></label>
+      <div class="grid3" style="margin-top:10px">
+        <label class="fld">Cash $<input type="number" inputmode="numeric" min="0" value="${Math.round(state.cash)}" data-field="cash"></label>
+        <label class="fld">Ammo<input type="number" inputmode="numeric" min="0" value="${Math.round(state.ammo)}" data-field="ammo"></label>
+        <label class="fld">Cred<input type="number" inputmode="numeric" min="0" value="${Math.round(state.cred)}" data-field="cred"></label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Edit Mandatory Bills</h3>
+      ${state.bills.map(b => `<div class="bedit"><span class="nm">${esc(b.name)}</span>
+        <input type="number" inputmode="decimal" min="0" value="${b.amount}" aria-label="${esc(b.name)} amount" data-field="billAmt" data-id="${b.id}">
+        <button class="del" data-act="delBill" data-id="${b.id}" aria-label="Delete ${esc(b.name)}">×</button></div>`).join('') || '<div class="muted" style="margin-bottom:8px">No bills.</div>'}
+      <div class="bedit" style="grid-template-columns:1fr 88px;margin-top:10px">
+        <input type="text" id="nbName" maxlength="40" placeholder="Bill name" aria-label="New bill name" data-enter="addBill">
+        <input type="number" id="nbAmt" inputmode="decimal" min="0" placeholder="$" aria-label="New bill amount" data-enter="addBill">
+      </div>
+      <button class="btn full" data-act="addBill">+ Add Bill</button>
+    </div>
+    <div class="card">
+      <h3>Manage Habits</h3>
+      ${state.habits.map(h => `<div class="bedit" style="grid-template-columns:1fr 34px"><span class="nm">${esc(h.title)}</span>
+        <button class="del" data-act="delHabit" data-id="${h.id}" aria-label="Delete ${esc(h.title)}">×</button></div>`).join('') || '<div class="muted">No habits.</div>'}
+    </div>
+    <div class="card">
+      <h3>Backup &amp; Restore</h3>
+      <button class="btn ghost full" data-act="copySave">📋 Copy Save JSON</button>
+      <textarea id="saveOut" readonly hidden style="width:100%;height:90px;margin-top:8px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px"></textarea>
+      <div class="row" style="margin-top:10px">
+        <input type="text" id="loadJson" placeholder="Paste save JSON…" aria-label="Save JSON to load" data-enter="loadSave">
+        <button class="btn" data-act="loadSave">Load</button>
+      </div>
+    </div>`;
+}
+
+/* ---------- turf: map, loot, raid ---------- */
+let map = null, playerM = null, cacheMs = [];
+const CACHE_OFF = [[0.0011, 0.0007], [-0.0009, 0.0013], [0.0004, -0.0014]];
+function ensureMap() {
+  if (map) { map.invalidateSize(); return; }
+  if (!window.L) { $('#map').hidden = true; $('#mapFallback').hidden = false; return; }
+  try {
+    map = L.map('map', { zoomControl: true }).setView(state.userCoords, 16);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+    playerM = L.marker(state.userCoords, { icon: L.divIcon({ className: '', html: '<div class="pdot"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }), keyboard: false }).addTo(map);
+    cacheMs = CACHE_OFF.map(o => L.marker([state.userCoords[0] + o[0], state.userCoords[1] + o[1]], {
+      icon: L.divIcon({ className: '', html: '<div class="cdot">📦</div>', iconSize: [26, 26], iconAnchor: [13, 13] })
+    }).addTo(map).bindPopup('Supply cache. Keep walking to open chests.'));
+    setTimeout(() => map && map.invalidateSize(), 50);
+  } catch (e) { map = null; $('#map').hidden = true; $('#mapFallback').hidden = false; }
+}
+function moveTo(c, pan = true) {
+  state.userCoords = c;
+  if (!map) return;
+  playerM.setLatLng(c);
+  cacheMs.forEach((m, i) => m.setLatLng([c[0] + CACHE_OFF[i][0], c[1] + CACHE_OFF[i][1]]));
+  if (pan) map.panTo(c);
+}
+const RARITY = [
+  { key: 'common', color: 'var(--blue)', cash: 20, ammo: 1, xp: 5, cred: 0 },
+  { key: 'rare', color: 'var(--accent-hi)', cash: 50, ammo: 3, xp: 12, cred: 2 },
+  { key: 'epic', color: 'var(--yellow)', cash: 120, ammo: 6, xp: 30, cred: 5 }
+];
+function dropChest() {
+  const r = Math.random(), i = r < .6 ? 0 : r < .9 ? 1 : 2, R = RARITY[i];
+  state.cash += R.cash; state.ammo += R.ammo; state.cred += R.cred;
+  const label = th().loot[i];
+  $('#lootCard').innerHTML = `📦 <b style="color:${R.color}">${esc(label)}</b> <span class="pill" style="color:${R.color}">${R.key.toUpperCase()}</span><br><small>+${money(R.cash)} · +${R.ammo} ammo${R.cred ? ' · +' + R.cred + ' cred' : ''} · +${R.xp} XP</small>`;
+  toast(`📦 ${label} (${R.key}): +${money(R.cash)}, +${R.ammo} ammo`, 'good');
+  gainXP(R.xp);
+}
+function walk() {
+  const ang = Math.random() * Math.PI * 2, [lat, lng] = state.userCoords;
+  moveTo([lat + (50 / 111320) * Math.cos(ang), lng + (50 / (111320 * Math.cos(lat * Math.PI / 180))) * Math.sin(ang)]);
+  state.distanceWalked += 50;
+  while (state.distanceWalked >= state.nextChestAt) { state.nextChestAt += 100; dropChest(); }
+  save(); render();
+}
+function locate() {
+  if (!navigator.geolocation) return toast('GPS not supported. Use Walk +50m.', 'bad');
+  toast('Locating…');
+  navigator.geolocation.getCurrentPosition(p => {
+    moveTo([p.coords.latitude, p.coords.longitude]);
+    if (map) map.setView(state.userCoords, 17);
+    save(); toast('📍 GPS locked', 'good');
+  }, err => toast('GPS unavailable (' + (err && err.message ? err.message : 'denied') + '). Use Walk +50m.', 'bad'), { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
+}
+function renderTurf() {
+  const T = th();
+  $('#turfTitle').textContent = 'Turf · ' + T.pill;
+  $('#turfGrid').innerHTML = state.turf.map((h, i) => {
+    const rv = T.rivals[i % 3];
+    return h
+      ? `<div class="blk held"><b>${esc(T.blocks[i])}</b><span class="pill purple" style="align-self:flex-start">HELD</span><small class="muted">Your turf</small></div>`
+      : `<div class="blk contested"><b>${esc(T.blocks[i])}</b><span class="pill red" style="align-self:flex-start">CONTESTED</span><small style="color:${rv.color}">${rv.emoji} ${esc(rv.name)}</small><button class="btn danger sm" data-act="raid" data-i="${i}">⚔️ Raid</button></div>`;
+  }).join('');
+  const into = state.nextChestAt - state.distanceWalked;
+  $('#walkTxt').textContent = `🥾 ${Math.round(state.distanceWalked)}m walked`;
+  $('#walkNext').textContent = `next chest in ${Math.max(0, Math.round(into))}m`;
+  $('#walkBar').style.width = Math.max(0, Math.min(100, 100 - into)) + '%';
+}
+
+let raid = null;
+const raidMaxHp = () => 100 + (state.level - 1) * 15;
+function startRaid(i) {
+  if (raid) return toast('A raid is already running!', 'bad');
+  if (state.turf[i]) return toast('You already hold that block.');
+  const rv = th().rivals[i % 3], hp = raidMaxHp();
+  raid = { i, hp, max: hp, t: 30, combo: 0, last: 0, id: null };
+  $('#rEmoji').textContent = rv.emoji; $('#rEmoji').style.setProperty('--rc', rv.color);
+  $('#rName').textContent = rv.name; $('#rName').style.color = rv.color;
+  $('#rBlock').textContent = 'Raiding ' + th().blocks[i];
+  $('#raidPanel').hidden = false;
+  paintRaid();
+  go('turf'); window.scrollTo({ top: 0, behavior: 'smooth' });
+  raid.id = setInterval(() => { raid.t = Math.max(0, raid.t - 0.1); paintRaid(); if (raid.t <= 0) endRaid(false); }, 100);
+}
+function paintRaid() {
+  if (!raid) return;
+  $('#rHp').style.width = Math.max(0, raid.hp / raid.max * 100) + '%';
+  $('#rHpTxt').textContent = `HP ${Math.max(0, Math.ceil(raid.hp))} / ${raid.max}`;
+  $('#rCombo').textContent = 'Combo x' + raid.combo;
+  const t = $('#rTimer'); t.textContent = raid.t.toFixed(1) + 's'; t.classList.toggle('low', raid.t <= 8);
+}
+function smack() {
+  if (!raid) return;
+  const now = performance.now();
+  raid.combo = now - raid.last < 1000 ? raid.combo + 1 : 1; raid.last = now;
+  raid.hp -= 6 + Math.min(state.ammo, 10) + Math.floor(raid.combo / 5);
+  const p = $('#raidPanel'); p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake');
+  paintRaid();
+  if (raid.hp <= 0) endRaid(true);
+}
+function endRaid(win, quiet) {
+  if (!raid) return;
+  clearInterval(raid.id);
+  const i = raid.i; raid = null;
+  $('#raidPanel').hidden = true;
+  if (win) {
+    state.turf[i] = true; state.cash += 75; state.cred += 20;
+    toast(`🏴 ${th().blocks[i]} is yours! +$75 · +20 cred · +45 XP`, 'good');
+    gainXP(45);
+  } else if (!quiet) toast('⏱️ Time up. The rivals held the block.', 'bad');
+  save(); render();
+}
+
+/* ---------- render orchestration ---------- */
+function render(skip) {
+  const views = { crib: renderCrib, habits: renderHabits, vault: renderVault, settings: renderSettings };
+  Object.keys(views).forEach(k => { if (k !== skip) views[k](); });
+  renderTurf();
+  $$('#themePills .pill-btn').forEach(b => b.classList.toggle('on', b.dataset.theme === state.theme));
+  $$('#nav button').forEach(b => b.classList.toggle('on', ui.screen !== 'settings' && b.dataset.tab === ui.screen));
+  $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + ui.screen));
+  const g = $('#gearBtn'); g.classList.toggle('on', ui.screen === 'settings'); g.setAttribute('aria-pressed', ui.screen === 'settings');
+}
+function go(tab) {
+  ui.screen = tab; if (tab !== 'settings') ui.last = tab;
+  render();
+  if (tab === 'turf') ensureMap();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- actions ---------- */
+function switchTheme(t) {
+  if (t === state.theme || !THEMES[t]) return;
+  state.stash[state.theme] = { petName: state.petName, habits: state.habits, bills: state.bills, buckets: state.buckets, day: state.lastDay };
+  const next = state.stash[t] || themeData(t);
+  delete state.stash[t];
+  if (next.day !== today()) next.habits.forEach(h => h.done = false);
+  state.theme = t; state.petName = next.petName; state.habits = next.habits; state.bills = next.bills; state.buckets = next.buckets;
+  ui.say = pick(th().lines);
+  save(); render();
+  toast('Switched to ' + th().label, 'good');
+}
+function resetAll() {
+  if (raid) endRaid(false, true);
+  state = fresh(); ui.say = pick(th().lines); ui.vtab = 'bills';
+  if (map) moveTo(state.userCoords.slice());
+  $('#lootCard').textContent = '📦 Walk to drop loot. A chest lands every 100m.';
+  save(); go('crib'); toast('Save wiped. Fresh start.', 'good');
+}
+function disarm() { clearTimeout(ui.armTimer); ui.armed = false; const b = $('#resetBtn'); b.textContent = '↺'; b.classList.remove('armed'); }
+
+const actions = {
+  tab: el => go(el.dataset.tab),
+  goto: el => { if (el.dataset.tab === 'vault') ui.vtab = 'bills'; go(el.dataset.tab); },
+  settings: () => go(ui.screen === 'settings' ? ui.last : 'settings'),
+  theme: el => switchTheme(el.dataset.theme),
+  reset: el => {
+    if (!ui.armed) { ui.armed = true; el.textContent = 'Sure?'; el.classList.add('armed'); ui.armTimer = setTimeout(disarm, 3000); }
+    else { disarm(); resetAll(); }
+  },
+  pet: () => {
+    ui.say = pick(th().lines); gainXP(2); save(); render();
+    petBtn.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.28) rotate(-6deg)' }, { transform: 'scale(1)' }], { duration: 240 });
+  },
+  jail: () => { state.jailed = !state.jailed; save(); render(); toast(state.jailed ? '🔒 Jail test: ON' : '🔓 Bail skipped'); },
+  habit: el => {
+    const h = state.habits.find(x => x.id === el.dataset.id); if (!h) return;
+    h.done = !h.done;
+    if (h.done) {
+      state.cash += 25; state.ammo += 2; state.cred += 5;
+      if (state.jailed) { state.jailed = false; toast('🔓 Bail posted! You are out of Pocket Jail.', 'good'); }
+      toast('+$25 · +2 ammo · +5 cred · +25 XP', 'good');
+      gainXP(25);
+    } else { state.cash = Math.max(0, state.cash - 25); state.ammo = Math.max(0, state.ammo - 2); toast('Habit unchecked. Cash and ammo reversed.'); }
+    save(); render();
+  },
+  addHabit: () => {
+    const inp = $('#newHabit'), title = inp.value.trim();
+    if (!title) { inp.focus(); return toast('Name the habit first.', 'bad'); }
+    state.habits.push({ id: uid(), title: title.slice(0, 60), pillar: parseInt($('#newPillar').value, 10) || 0, done: false });
+    save(); render(); toast('Habit added', 'good');
+  },
+  delHabit: el => { state.habits = state.habits.filter(h => h.id !== el.dataset.id); save(); render(); },
+  vtab: el => { ui.vtab = el.dataset.v; renderVault(); },
+  bill: el => {
+    const b = state.bills.find(x => x.id === el.dataset.id); if (!b) return;
+    b.paid = !b.paid;
+    if (b.paid) { state.cash += 40; state.cred += 15; toast(`🧾 ${b.name} paid: +$40 · +15 cred · +30 XP`, 'good'); gainXP(30); }
+    else { state.cash = Math.max(0, state.cash - 40); state.cred = Math.max(0, state.cred - 15); toast(b.name + ' marked due again.'); }
+    save(); render();
+  },
+  addBill: () => {
+    const n = $('#nbName'), a = $('#nbAmt'), name = n.value.trim();
+    if (!name) { n.focus(); return toast('Name the bill first.', 'bad'); }
+    state.bills.push({ id: uid(), name: name.slice(0, 40), amount: num(a.value), paid: false });
+    save(); render(); toast('Bill added', 'good');
+  },
+  delBill: el => { state.bills = state.bills.filter(b => b.id !== el.dataset.id); save(); render(); },
+  locate, walk,
+  raid: el => startRaid(parseInt(el.dataset.i, 10)),
+  raidRandom: () => {
+    const open = state.turf.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+    if (!open.length) return toast('Every block is yours. 👑', 'good');
+    startRaid(pick(open));
+  },
+  smack, retreat: () => { endRaid(false, true); toast('Retreated.'); },
+  copySave: () => {
+    const json = JSON.stringify(state), out = $('#saveOut');
+    const fallback = () => { out.hidden = false; out.value = json; out.focus(); out.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} toast(ok ? '📋 Save copied' : 'Select the text above and copy it.', ok ? 'good' : ''); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(json).then(() => toast('📋 Save copied', 'good')).catch(fallback);
+    else fallback();
+  },
+  loadSave: () => {
+    const raw = $('#loadJson').value.trim();
+    if (!raw) return toast('Paste a save first.', 'bad');
+    try {
+      const o = JSON.parse(raw);
+      if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('bad');
+      if (raid) endRaid(false, true);
+      state = normalize(o); ui.say = pick(th().lines);
+      if (map) moveTo(state.userCoords.slice());
+      save(); render(); toast('💾 Save loaded', 'good');
+    } catch (e) { toast('Invalid save JSON.', 'bad'); }
+  }
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  if (el.dataset.act !== 'reset' && ui.armed) disarm();
+  const fn = actions[el.dataset.act]; if (fn) fn(el);
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const k = e.target.dataset && e.target.dataset.enter;
+  if (k && actions[k]) { e.preventDefault(); actions[k](); }
+});
+document.addEventListener('input', e => {   // live savings edits
+  const t = e.target, f = t.dataset && t.dataset.field;
+  if (f !== 'saved' && f !== 'goal') return;
+  const b = state.buckets.find(x => x.id === t.dataset.id); if (!b) return;
+  b[f] = num(t.value); save(); patchSavings(b.id);
+});
+document.addEventListener('change', e => {  // settings overrides
+  const t = e.target, f = t.dataset && t.dataset.field;
+  if (!f || f === 'saved' || f === 'goal') return;
+  if (f === 'petName') state.petName = t.value.trim().slice(0, 20) || th().pet.defaultName;
+  else if (f === 'cash') state.cash = Math.round(num(t.value));
+  else if (f === 'ammo') state.ammo = Math.round(num(t.value));
+  else if (f === 'cred') state.cred = Math.round(num(t.value));
+  else if (f === 'billAmt') { const b = state.bills.find(x => x.id === t.dataset.id); if (b) b.amount = num(t.value); }
+  save(); render('settings');
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  const m = rollDay(); if (m) { save(); render(); toast(m, 'bad'); }
+});
+
+/* ---------- boot ---------- */
+const bootMsg = rollDay();
+save();
+render();
+if (bootMsg) toast(bootMsg, 'bad');
+window.__ps = { get state() { return state; }, get raid() { return raid; } };  // debug handle
+})();
+</script>
+</body>
+</html>
