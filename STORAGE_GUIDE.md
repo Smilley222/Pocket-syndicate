@@ -1,6 +1,6 @@
 # Phone-First Game Dev Storage & Hosting Setup
 
-When you are building games and prototypes mostly from your phone, **where** you save files matters—especially because mobile browsers block features like **GPS (`geolocation`)** and **PWA Home Screen installs** when opening raw local `file://` HTML files.
+When you are building games and prototypes mostly from your phone, **where** you save files matters—especially because mobile browsers block features like **PWA Home Screen installs** and clipboard access when opening raw local `file://` HTML files.
 
 Here is the cleanest, zero-cost setup to organize everything from your phone.
 
@@ -10,7 +10,7 @@ Here is the cleanest, zero-cost setup to organize everything from your phone.
 
 | Layer | Best Tool | What Goes Here | Why It Works on Mobile |
 | :--- | :--- | :--- | :--- |
-| **Code & Live Playable Builds** | **GitHub** (Free Private/Public Repo + **GitHub Pages**) | `index.html`, `.js`, `.css`, `.json` theme packs, `.md` docs | Gives you version history *and* a free live `https://` link so GPS and PWA install work on your phone. |
+| **Code & Live Playable Builds** | **GitHub** (Free Private/Public Repo + **GitHub Pages**) | `index.html`, `.js`, `.css`, `.json` theme packs, `.md` docs | Gives you version history *and* a free live `https://` link so PWA install and clipboard work on your phone. |
 | **Heavy Assets & Backups** | **Google Drive** | Sprites, audio/SFX, Godot `.pck`/`.apk` exports, zip backups | Keeps large media files out of code repos and lets you preview docs/art anywhere. |
 | **Active Phone Workspace** | **Local `Dev/` Folder** | Current work-in-progress files you are actively editing | Instant offline access without waiting on uploads. |
 
@@ -44,13 +44,13 @@ Dev/
 
 ## 3. Why GitHub Pages (or Netlify Drop) is a Must for Mobile Games
 If you open `index.html` straight from your phone's Downloads folder:
-- **GPS (`Locate GPS`)** is often blocked by Android/iOS security rules on local files.
+- **Copy Save JSON** may fall back to manual copy, since the clipboard API needs `https://`.
 - **PWA "Add to Home Screen"** won't run as a standalone full-screen app.
 
 **The 2-Minute Fix:**
 1. Create a free repository on **GitHub** (e.g., `pocket-syndicate`) and upload `index.html` + your `.md` files right from your mobile browser (**Add file → Upload files**).
 2. Go to **Repo Settings → Pages → Source: `main` branch** and hit Save.
-3. Within 60 seconds, you get a live HTTPS URL (`https://yourusername.github.io/pocket-syndicate/`) that you can open on your phone, test real GPS on, and tap **Add to Home Screen** so it feels like a native app.
+3. Within 60 seconds, you get a live HTTPS URL (`https://yourusername.github.io/pocket-syndicate/`) that you can open on your phone and tap **Add to Home Screen** so it feels like a native app.
 
 *(Alternative: **Netlify Drop** lets you drag-and-drop a folder from your phone browser for an instant `https://` link without even setting up Git.)*
 

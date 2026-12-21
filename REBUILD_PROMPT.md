@@ -6,13 +6,13 @@ Copy and paste the prompt below into any AI coding assistant (Gemini, Claude, Ch
 
 ## Prompt
 
-Build a complete, self-contained, single-file `index.html` prototype for **Pocket Syndicate V2** — a mobile-first, dark-mode, **Tamagotchi × Saints Row** habit-tracker RPG with a built-in financial Vault, a 4-block Turf War raid mini-game, and a live dark-mode Leaflet.js GPS map.
+Build a complete, self-contained, single-file `index.html` prototype for **Pocket Syndicate V2** — a mobile-first, dark-mode, **Tamagotchi × Saints Row** habit-tracker RPG where daily habits prep a weekly heist aimed at one of your real savings goals, and unpaid bills in a built-in financial Vault raise heat. See `GAME_DESIGN.md` for the full loop and tuning.
 
 ### 1. Core Technical Constraints
 - **Single-file delivery:** One `index.html` containing all HTML, CSS, and vanilla ES6 JavaScript. No build step, no frameworks, no backend.
-- **External dependency:** Load only Leaflet.js `1.9.4` CSS and JS from `unpkg.com` for the interactive map. Handle gracefully if offline.
+- **No external dependencies:** No CDN scripts, no maps, no geolocation.
 - **Persistence:** Store all state in `localStorage` under key `pocket_syndicate_v2`.
-- **Responsive shell:** Centered mobile container (`max-width: 440px`, `min-height: 100vh`) with sticky top header and fixed 4-tab bottom navigation (`Crib`, `Habits`, `Vault`, `Turf`).
+- **Responsive shell:** Centered mobile container (`max-width: 440px`, `min-height: 100vh`) with sticky top header and fixed 4-tab bottom navigation (`Crib`, `Habits`, `Vault`, `Heist`).
 - **Styling:** Dark theme with CSS custom properties:
   - `--bg: #0b0b12`
   - `--surface: #161622`
@@ -27,21 +27,19 @@ Bake two themes into a `THEMES` object with a 1-click switcher (`Public` / `Foun
    - Pet: `🦝 Alley Raccoon`
    - Crib tiers: `Leaky Basement` → `Neon Loft` → `Cyber Penthouse`
    - Stash tiers: `Taped Shoebox` → `Purple Safe` → `Gold Vault Door`
-   - Blocks: `Downtown`, `The Park`, `Waterfront`, `Suburbs`
+   - Prep names: `Intel`, `Muscle`, `Nerve`. Stages: `Case the joint`, `Haul the loot`, `Keep cool at the checkpoint`
    - Pillars: `The Grind (Cash)`, `The Muscle (Stamina)`, `The Recharge (Shield)`
    - Rivals: `Doomscroll Mafia (#38bdf8)`, `Burnout Brigade (#ef4444)`, `Slump Syndicate (#94a3b8)`
-   - Loot labels: `Street Drop`, `Park Stash`, `Trail Vault`
 2. **`founders` (Founder's Edition):**
    - Pet: `👾 GN Crewneck Gremlin`
    - Crib tiers: `T420 on a Milk Crate` → `Nitro 5 Dual-Monitor Rig` → `Garage Numérique Penthouse`
    - Stash tiers: `Taped Ventoy Case` → `Matte Black Safe` → `VaultSec Gold Door`
-   - Blocks: `The Atelier`, `The Lab`, `Riverwalk`, `Server Strip`
+   - Prep names: `Intel`, `Funding`, `Muscle`. Stages: `Crack the security`, `Bribe the guards`, `Make the getaway`
    - Pillars: `The Lab (Compute)`, `The Hustle (Cash)`, `The Fuel (Stamina)`
    - Default habits: `Godot commit / GEO CORE`, `Garage Numérique / repair task`, `Push/Pull/Legs calisthenics`
    - Rivals: `Scope Creep Syndicate (#facc15)`, `Burnout Brigade (#ef4444)`, `Corporate Cartel (#94a3b8)`
-   - Loot labels: `Street Dead-Drop`, `Park Cache`, `Trail Boss Vault`
 
-When switching themes, preserve player progress (`cash`, `ammo`, `cred`, `xp`, `level`, `turf`, `distanceWalked`, `nextChestAt`, `userCoords`) while swapping theme labels, pillars, bills, and defaults.
+When switching themes, preserve player progress (`cash`, `cred`, `xp`, `level`, `heist`, `gear`, `record`) while swapping theme labels, pillars, bills, and defaults.
 
 ### 3. Five Screens (4 Bottom Tabs + Settings Gear in Header)
 
@@ -50,42 +48,41 @@ When switching themes, preserve player progress (`cash`, `ammo`, `cred`, `xp`, `
 - Controls: `Public` pill button, `Founder` pill button, `⚙️` Settings button, `↺` Reset button (double-tap confirmation).
 
 #### Tab 1: Crib (Home)
-- Floating animated pet emoji (tappable for random dialogue + `+2 XP`).
+- Floating animated pet emoji with an evolution accessory (`🧢` Lv.1, `🕶️` Lv.3, `👑` Lv.6; bigger and glowier each stage) and a mood face badge. Tapping gives a heart and a line, plus `+2 XP` for the first 5 taps of the day.
+- Mood (priority order): heist result (CLEAN = Celebrating, BOTCHED = Sulking), heat `>= 20` = Sweating, else morale `>= 75` Hyped, `>= 50` Happy, `>= 20` Chill, else Sleepy. Slow float when Sleepy, fast when Hyped or Celebrating.
+- Morale `= 60 × habitsDone/habits + 10 × treats + 2 × pats` (resets daily), shown as a bar. It adds `round(morale/100 × 6)` % to every heist stage.
+- `🍔 Treat` button: `$10`, up to 3 a day, `+5 XP`. `✏️ Customize` jumps to Settings.
+- Species name and evolution name shown under the pet name; shows what the next form is and at what level. Evolution fires a toast.
 - Displays active theme name, `Lv.{level}`, custom `petName`, current Crib tier badge (based on `cred`: `0` / `35` / `80`), XP progress bar (`0–100`), and pet speech bubble.
-- Contextual alert banners:
-  - **Pocket Jail:** Shown when `state.jailed === true` with quick jump to `Habits`.
-  - **Unpaid Bills:** Shown when any bill in `Vault` is unpaid with quick jump to `Vault`.
-- 3-column stat grid: `Cash ($)`, `Ammo`, `Cred`.
-- Today's Momentum card showing `{doneToday}/{totalHabits} habits · {blocksHeld}/4 blocks` with a progress bar and a `Test Jail` / `Skip Bail` toggle button.
+- Contextual banners: **Pick this week's job** (no target set), **It's heist day** (Sunday and not yet run), **Unpaid bills** (shows current heat).
+- 3-column stat grid: `Cash ($)`, `Cred`, `Prep %`.
+- This Week's Job card: target, countdown (`Heist in N days` / `Heist day` / `Done this week`), prep bar, heat, and a link to the Heist tab.
 
 #### Tab 2: Habits
-- List of daily habits tied to the active theme's 3 pillars.
-- Checking a habit awards `+$25 Cash`, `+2 Ammo`, `+5 Cred`, and `+25 XP` (and automatically posts bail if in Pocket Jail). Unchecking reverses cash/ammo safely.
-- Inline `+ Add Habit` form with title input, pillar selector dropdown, and Enter-key support.
+- List of daily habits tied to the active theme's 3 pillars. Each row shows its pillar and prep name.
+- Checking a habit awards `+1 prep` to its pillar (until the week's heist has run), `+$15 Cash`, `+3 Cred`, `+20 XP`. Unchecking reverses it.
+- Habits reset daily. Inline `+ Add Habit` form with title, pillar selector, and Enter-key support.
 
 #### Tab 3: Vault (Bills + Editable Savings)
 - Segmented toggle at top: `Mandatory Bills` | `Savings Stash`.
-- **Mandatory Bills:** Progress bar showing `$paid / $total`. Clicking a bill toggles `PAID`/`DUE` (`+$40 Cash`, `+15 Cred`, `+30 XP` when marked paid).
-- **Savings Stash (Simplified & Directly Editable):**
-  - Displays total saved across all buckets and the current Stash Tier badge (`0` / `600` / `1500`).
-  - Each bucket renders directly editable `Saved $` and `Goal $` number inputs that immediately recalculate percentages, progress bars, and total saved on change.
+- **Mandatory Bills:** Progress bar showing `$paid / $total`. Clicking a bill toggles `PAID`/`DUE` (`+$40 Cash`, `+15 Cred`, `+30 XP` when marked paid). Unpaid bills create heat: `round(30 × unpaid / total)`.
+- **Savings Stash:** total saved, Stash Tier badge (`0` / `600` / `1500`), and directly editable `Saved $` / `Goal $` inputs per bucket.
 
-#### Tab 4: Turf (Live Map + 4-Block Grid + Raid)
-- **Live Leaflet.js Map:** Dark-mode filtered OpenStreetMap tile layer (`invert(100%) hue-rotate(190deg) brightness(85%) contrast(95%) saturate(110%)`), default center `[45.5017, -73.5673]`.
-  - Purple player dot marker + 3 supply cache markers offset around current coordinates.
-  - `Locate GPS` button using `navigator.geolocation.getCurrentPosition()`.
-  - `Walk +50m` simulator button that nudges the marker and triggers loot chest drops every `100m` (`common`, `rare`, `epic`).
-- **4-Block Turf Control Grid:** 2×2 grid showing each block as `HELD` (purple) or `CONTESTED` (red with a direct `Raid` button).
-- **30-Second Raid Mini-Game:**
-  - Triggered on a specific contested block or randomly.
-  - Displays rival emoji/name/color, countdown timer, HP bar (`100 + (level-1)*15`), and combo counter.
-  - `SMACK 'EM` tap button triggers shake animation and deals `6 + min(ammo, 10) + floor(combo/5)` damage.
-  - Winning flips the block purple and awards `+$75 Cash`, `+20 Cred`, and `+45 XP`.
+#### Tab 4: Heist (weekly payoff)
+- Week runs Monday to Sunday (local time). On a new week, prep resets; an unrun heist with prep is logged as `MISSED` (no penalty).
+- **Pick the Job:** every savings bucket is a job. Goal `< $500` = `Smash & Grab` (need 3 prep/pillar, base $150, 0 cred); `< $1,500` = `Inside Job` (4, $300, 35 cred); else `The Big Score` (5, $500, 80 cred). Can switch until the heist runs.
+- **Prep & Odds:** per pillar, `prep/need` bar and odds `clamp(10 + 80×min(1, prep/need) + 8×gear + moraleBonus − heat, 5, 95)`. Shows a crew morale line under the bars.
+- **Heat card** with a link to pay bills.
+- **Pull the Heist** button, enabled only on Sunday (or with the Settings test unlock). Rolls 3 stages, saves the result immediately, then reveals stages one by one (~0.9s each).
+- Payout by stages cleared: 0 `BOTCHED` (15% base, +0 cred, +15 XP), 1 `SCRAPED BY` (40%, +5, +25), 2 `GOT AWAY` (100%, +15, +50), 3 `CLEAN` (150%, +30, +80). On 2+ stages, nudge the player to put real money into that savings goal.
+- **Crew Gear:** 3 tracks (one per pillar), 3 levels each at `$150 / $300 / $450`, each level `+8%` odds.
+- **Heist Record:** last 6 heists with week, grade and cash.
 
 #### Screen 5: Settings (`⚙️`)
-- **Pet & Stats Override:** Editable `petName`, `cash`, `ammo`, and `cred` numeric inputs.
+- **Pet & Stats Override:** Editable `petName`, `cash`, and `cred` numeric inputs, plus a 6-button species picker per theme (looks only, saved per theme).
 - **Edit Mandatory Bills:** Inline editable bill amounts, delete (`×`) button, and `+ Add Bill` form (`name` + `$ amount`).
 - **Manage Habits:** List with delete (`×`) button.
+- **Heist Testing:** `Unlock heist today` toggle and `Replay this week` (undoes the last payout and clears the result).
 - **Backup & Restore Save:** `Copy Save JSON` button (clipboard copy) and text input + `Load` button to restore any pasted save JSON.
 
 ### 4. Leveling System
