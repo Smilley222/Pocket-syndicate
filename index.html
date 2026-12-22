@@ -470,6 +470,21 @@ function load() { try { const r = localStorage.getItem(KEY); return r ? normaliz
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage blocked: run in memory */ } }
 
 let state = load();
+const BK = KEY + '_backup';   // when the last backup file was made (this phone only)
+function backupDue() {
+  let last = 0; try { last = +localStorage.getItem(BK) || 0; } catch (e) {}
+  const since = last || new Date(state.heroStart + 'T00:00:00').getTime();
+  return Date.now() - since >= 7 * 864e5;
+}
+function applySave(raw) {
+  try {
+    const o = JSON.parse(raw);
+    if (!o || typeof o !== 'object' || Array.isArray(o) || !('cash' in o)) throw new Error('bad');
+    stopReveal();
+    state = normalize(o); rollDay(); ui.say = pick(th().lines);
+    save(); render(); toast('💾 Save loaded', 'good');
+  } catch (e) { toast('That is not a Pocket Syndicate save.', 'bad'); }
+}
 const th = () => THEMES[state.theme];
 const ui = { screen: 'crib', last: 'crib', vtab: 'bills', say: null, armed: false, armTimer: null, testHeist: false, reveal: 4, cat: 'All', revealTimer: null };
 ui.say = pick(th().lines);
@@ -580,6 +595,7 @@ function renderCrib() {
   $('#v-crib').innerHTML = `
     ${banner}
     ${unpaid ? `<div class="banner bills"><span class="ic">🧾</span><div class="grow"><b>${unpaid} unpaid bill${unpaid > 1 ? 's' : ''}</b><br><small>Heat ${ht}: every heist stage is ${ht}% harder.</small></div><button class="btn sm" style="background:var(--yellow);color:#201a00" data-act="goto" data-tab="vault">Vault →</button></div>` : ''}
+    ${backupDue() ? `<div class="banner heist"><span class="ic">💾</span><div class="grow"><b>Back up your progress</b><br><small>It only lives in this browser.</small></div><button class="btn sm" data-act="backupFile">Back up</button></div>` : ''}
     ${levelCard()}
     <div class="card pet">
       <div class="theme-tag">${esc(T.label)}</div>
@@ -784,7 +800,10 @@ function renderSettings() {
     </div>
     <div class="card">
       <h3>Backup &amp; Restore</h3>
-      <button class="btn ghost full" data-act="copySave">📋 Copy Save JSON</button>
+      <button class="btn full" data-act="backupFile">💾 Download backup file</button>
+      <button class="btn ghost full" data-act="restoreFile" style="margin-top:8px">📂 Restore from file</button>
+      <input type="file" id="restoreInput" accept=".json,application/json" hidden>
+      <button class="btn ghost full" style="margin-top:8px" data-act="copySave">📋 Copy Save JSON</button>
       <textarea id="saveOut" readonly hidden style="width:100%;height:90px;margin-top:8px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px"></textarea>
       <div class="row" style="margin-top:10px">
         <input type="text" id="loadJson" placeholder="Paste save JSON…" aria-label="Save JSON to load" data-enter="loadSave">
@@ -1052,14 +1071,19 @@ const actions = {
   loadSave: () => {
     const raw = $('#loadJson').value.trim();
     if (!raw) return toast('Paste a save first.', 'bad');
-    try {
-      const o = JSON.parse(raw);
-      if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('bad');
-      stopReveal();
-      state = normalize(o); rollDay(); ui.say = pick(th().lines);
-      save(); render(); toast('💾 Save loaded', 'good');
-    } catch (e) { toast('Invalid save JSON.', 'bad'); }
-  }
+    applySave(raw);
+  },
+  backupFile: () => {
+    const d = new Date(), day = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: 'application/json' }));
+    a.download = `pocket-syndicate-${day}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    try { localStorage.setItem(BK, String(Date.now())); } catch (e) {}
+    render(); toast('💾 Backup made. Check your downloads.', 'good');
+  },
+  restoreFile: () => $('#restoreInput').click()
 };
 
 document.addEventListener('click', e => {
@@ -1072,6 +1096,11 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   const k = e.target.dataset && e.target.dataset.enter;
   if (k && actions[k]) { e.preventDefault(); actions[k](); }
+});
+document.addEventListener('change', e => {
+  if (e.target.id !== 'restoreInput') return;
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(applySave).catch(() => toast('Could not read that file.', 'bad'));
 });
 document.addEventListener('input', e => {   // live savings edits
   const t = e.target, f = t.dataset && t.dataset.field;

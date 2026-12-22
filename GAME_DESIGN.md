@@ -129,3 +129,5 @@ This replaces the habit and 3-pillar details above.
 - Old saves are converted on load (same save key). Nine starter quests are added.
 
 Still to port: energy, history, mood/notes, offline install.
+
+**Backup:** Settings can download the save as a file and restore from it. Crib shows a reminder after 7 days without a backup file.
