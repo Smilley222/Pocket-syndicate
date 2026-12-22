@@ -4,10 +4,13 @@ A mobile-first, dark-mode **Tamagotchi × Saints Row** habit-tracker RPG. Your d
 
 Play it: https://smilley222.github.io/Pocket-syndicate/
 
+This repo also hosts **Geo Arcade**, the hub that links all the games: https://smilley222.github.io/Pocket-syndicate/arcade.html
+
 ## Folder Contents
 ```text
 Pocket-Syndicate/
 ├── index.html          # Self-contained runnable V2 app
+├── arcade.html         # Geo Arcade hub; add a game to the GAMES list inside it
 ├── GAME_DESIGN.md      # Concept, core loop, tuning numbers, open questions
 ├── README.md           # Project overview & quick start
 ├── REBUILD_PROMPT.md   # Portable master prompt to rebuild anywhere
