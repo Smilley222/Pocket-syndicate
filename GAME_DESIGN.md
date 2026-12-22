@@ -122,7 +122,10 @@ This replaces the habit and 3-pillar details above.
 - Habits are now **quests**: checkbox or daily rep total (+5 / +10 / -5).
 - Four stats (STR, VIT, MIND, SPIRIT) replace the 3 pillars. The heist has 4 stages and 5 grades.
 - A finished quest: +1 prep, +$5, +1 cred, +15 XP (checkbox) or +20 XP (reps). Undo takes it all back.
-- A pixel hero sits on the Quests tab: Shut-in, then Rookie from day 3.
+- A pixel hero sits on the Quests tab. Stages by day: Shut-in 1, Rookie 3, Trained 30, Veteran 75, Legend 105.
+- Class is locked on day 30 from the share of quests finished per stat (within 10% = Wanderer).
+- XP per level follows Lockdown's curve: 100, +50 each level, capped at 1050.
+- Visual style: Lockdown palette, Pixelify Sans, square icon quest cards.
 - Old saves are converted on load (same save key). Nine starter quests are added.
 
-Still to port: later hero stages and classes, energy, history, mood/notes, offline install.
+Still to port: energy, history, mood/notes, offline install.
