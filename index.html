@@ -165,7 +165,37 @@ select{appearance:none;-webkit-appearance:none}
 .toast.bad{border-color:rgba(239,68,68,.7)}
 .toast.out{opacity:0;transform:translateY(8px);transition:.25s}
 @keyframes tin{from{opacity:0;transform:translateY(10px)}}
-@media (prefers-reduced-motion:reduce){#petWrap,.stage.reveal{animation:none}.heart{display:none}}
+/* hero */
+.herocard{text-align:center;background:radial-gradient(circle at 50% 40%,rgba(255,212,82,.16),transparent 65%),var(--surface)}
+#heroSlot{height:140px;display:flex;align-items:flex-end;justify-content:center}
+#heroWrap{display:inline-block}
+#hero{width:128px;height:128px;background-repeat:no-repeat;background-size:384px 128px;image-rendering:pixelated;animation:idle 1s steps(1) infinite}
+#heroWrap.awake{animation:bob 2s ease-in-out infinite}
+#heroWrap.jump{animation:jump .55s ease-out}
+#heroWrap.resting #hero{animation:none;background-position:-256px 0}
+@keyframes idle{50%{background-position:-128px 0}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes jump{40%{transform:translateY(-34px) scale(1.06)}70%{transform:translateY(0) scale(1.08,.92)}}
+
+/* quest cards */
+.chips{display:flex;gap:6px;margin-bottom:12px}
+.chips button{flex:1;min-height:44px;border-radius:10px;border:1px solid transparent;color:#b9b6cf}
+.chips button.on{background:var(--surface-2);border-color:#433e5e;color:var(--text)}
+.quest{background:var(--surface);border:1px solid #433e5e;border-radius:14px;padding:14px;margin-bottom:10px}
+.quest.done{border-color:var(--green);background:rgba(34,197,94,.09)}
+.qhead{display:flex;gap:10px;align-items:flex-start}
+.qhead small{display:block;color:#b9b6cf;font-size:13px;margin-top:2px}
+.qxp{color:#ffd452;font-size:12px;font-weight:800;white-space:nowrap}
+.tag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;font-size:10px;font-weight:800;background:var(--surface-2);color:var(--sc)}
+.qrow{display:flex;align-items:center;gap:8px;margin-top:12px}
+.qcount b{font-size:24px}
+.qbtn{min-width:56px;min-height:52px;border-radius:10px;background:var(--surface-2);border:1px solid #433e5e;font-weight:900}
+.qbtn.gold{background:#ffd452;border-color:#ffd452;color:#12101a}
+.qbtn:disabled{opacity:.45}
+.qbtn:not(:disabled):active{transform:scale(.95)}
+.qcheck{margin-top:12px;width:100%;min-height:48px}
+.quest.done .qcheck{background:var(--green);border-color:var(--green);color:#06220f}
+@media (prefers-reduced-motion:reduce){#petWrap,.stage.reveal,#hero,#heroWrap,#heroWrap.awake,#heroWrap.jump{animation:none}.heart{display:none}}
 </style>
 </head>
 <body>
@@ -196,7 +226,7 @@ select{appearance:none;-webkit-appearance:none}
 
   <nav id="nav" aria-label="Main">
     <button data-act="tab" data-tab="crib"><span>🏠</span>Crib</button>
-    <button data-act="tab" data-tab="habits"><span>✅</span>Habits</button>
+    <button data-act="tab" data-tab="habits"><span>⚔️</span>Quests</button>
     <button data-act="tab" data-tab="vault"><span>🏦</span>Vault</button>
     <button data-act="tab" data-tab="heist"><span>💰</span>Heist</button>
   </nav>
@@ -231,9 +261,10 @@ const JOBS = [  // job size comes from the savings goal it targets; cred unlocks
   { label: 'The Big Score', icon: '🥇', need: 5, base: 500, cred: 80 }
 ];
 const jobIdx = b => !b || b.goal < 500 ? 0 : b.goal < 1500 ? 1 : 2;
-const PAYOUT = [  // by stages cleared (0-3)
+const PAYOUT = [  // by stages cleared (0-4)
   { grade: 'BOTCHED', mult: 0.15, cred: 0, xp: 15, color: 'var(--red)' },
   { grade: 'SCRAPED BY', mult: 0.4, cred: 5, xp: 25, color: 'var(--yellow)' },
+  { grade: 'HALF THE BAG', mult: 0.7, cred: 10, xp: 40, color: 'var(--yellow)' },
   { grade: 'GOT AWAY', mult: 1, cred: 15, xp: 50, color: 'var(--blue)' },
   { grade: 'CLEAN', mult: 1.5, cred: 30, xp: 80, color: 'var(--green)' }
 ];
@@ -257,7 +288,29 @@ const MOODS = {
   sleepy: { key: 'sleepy', face: '😴', label: 'Sleepy', lines: ["Zzz... check a habit and I'll wake up.", 'Five more minutes...'] }
 };
 const PET_FLAVOR = ['Nom nom nom. Best boss ever.', 'That hit the spot.', 'Okay, now I can plan a heist.'];
-const HABIT_REWARD = { cash: 15, cred: 3, xp: 20 };
+const HABIT_REWARD = { cash: 5, cred: 1 };   // XP depends on quest type
+const questXP = q => q.type === 'reps' ? 20 : 15;
+const STATS = [
+  { id: 'STR', color: '#ff7a7a', icon: '⚔️' }, { id: 'VIT', color: '#38d97a', icon: '💚' },
+  { id: 'MIND', color: '#6fa8f5', icon: '📘' }, { id: 'SPIRIT', color: '#f79617', icon: '✨' }
+];
+const CATS = ['Body', 'Mind', 'Life'];
+// Starter quests from Lockdown Legend: [id, title, stat, type, target, category, line]
+const STARTERS = [
+  ['pushups', 'Push-ups', 0, 'reps', 15, 'Body', 'Daily total across sets. Little sets count.'],
+  ['situps', 'Sit-ups', 0, 'reps', 25, 'Body', 'Take your time. Split these into small sets.'],
+  ['stretch', 'Stretch or squats', 0, 'check', 1, 'Body', 'A little movement, a little more room to breathe.'],
+  ['water', 'Drink water', 1, 'check', 1, 'Body', 'A glass of water is a good place to start.'],
+  ['bed', 'Make the bed', 1, 'check', 1, 'Life', 'One small corner, sorted.'],
+  ['shower', 'Take a shower', 1, 'check', 1, 'Life', 'Fresh start, any time of day.'],
+  ['read', 'Read or learn', 2, 'check', 1, 'Mind', 'A page counts.'],
+  ['journal', 'Write a journal line', 3, 'check', 1, 'Mind', 'One line is enough.'],
+  ['message', 'Message someone', 3, 'check', 1, 'Life', 'Say hi to one person.']
+];
+const starterQuests = () => STARTERS.map(([qid, title, pillar, type, target, cat]) => ({ id: uid(), qid, title, pillar, type, target, cat, value: 0, done: false }));
+// Old 3-pillar index -> new stat index, per theme
+const OLD_PILLAR = { public: [2, 0, 1], founders: [2, 3, 0] };
+const SPRITES = { shutin: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAgCAYAAADtwH1UAAACEUlEQVR4nO2asU4CQRCGB2Nvc7EBQyGJNsYCE1oqXoCYmFicsaSgovIBrKgsLI1bmJgYXoCK9hIpjI0mWBClIdf4BGdB7jxx7253mbnxZL9qd9nczL8zw94uAFgsFkuxKDvbAbcPnGDq3zQx6jYcEB6kOjHz56VVHMvyhfL5STbDNqZ+pUllZztwG47K1Ajh+ahB+L0Afup8bNtU+pUrAADg+f1Tad7BzpbOYzORLUDWgggP0KuEQr9WALjhSgBKtAJQJGEUUOjXCkC3c6Y07+r61sCVbLgTgEK/UgBm/rwkPAi6nUW/7vYBAGAsetI+9gYcwpUAy/qz0NG/sYpjebFYgO+3nrrbj4Iu61MlgKp9HYw24XarCRenR1F/LHpwefdo5EARCSs9qa+DUQXEFz9tjIp2q/lD9Fj0oN1q5mYfE+0KmL68pX5e3d81dkYVzgTA1q8VANPvOUw4E4BCv/JVRLzEJ9MP6bxatRK1B8MR2VWECti2qfQX4iRsuAC5X9iZYPwaev9wI22vC1j6jQNwcnwubecFdwJg6S/EQUwGdwJgUdgA/BdsAJixAWDGBoAZo3NA/H17HcHUr/x7wGA4CgAADvdq0fjT6wSSxigPQXknAKV+5QqY+fOS6nUA9uL/hQSg0q/1v6DlK99QbDwja9UK2TWAhn1s02T67SbMjFaWLpdgGOWkcWzW3b6FgC90kzaUnh0RTwAAAABJRU5ErkJggg==', rookie: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAgCAYAAADtwH1UAAAB5ElEQVR4nO2ZoVLDQBCG/zJ4TKYmwzADhgpiIuo6KF6AB0h1RWsQlX2AmCIwNeQB6AOgmDgEpohiEAxT06nhCYLhMp0MTXbL7WxL7nO5XvZPs3+yexfA4XA41GhQJ/peM+MEXqyW5Nh15pAyyfeaWdT2WIGTZ2Q2k6BtACl9UgIMr59fpHkXx0ecsJVoG0BSn5UAbbQMIKlPTsBwMiUHBYAk6LDm1xVWEY7aHvq9bum827t7DCdTtIKOtfew7zWz+SxlnbMv+qwEvCQ3AIAwigEAZcfzWWr9JmgZQFL/wNYFFrF9AwDkfz6M4jzpxeN+r4tW0MF8lrI7F6p+1RyO/lZF2Dh90zGgvw6QMICh6g3A0d+rLsigbQCb+uwEfLy9l/5+cn7GDVlryAlYrJaNMIpJ71RJ92kbwLY+6UaZYkJtxVo/awCt7QApA0joVz4B6+0nlbXiZGU7YAsDZIC9REjq73wR1jaAtL7YOsBBwyVAGZcAZVwClKkswuv9/2h8Sgo6GsT5uX+5uDpA6oIWq2VD65OgtgGk9Vkr4dGgl11fXeZjD49PAIDimG3naxpAWn/n1wEGTQNI6rsirIxLgDKsT5LFvRCz6fbbuMRG3H/Ud0+AMiyXFDsBk+VN47apu75DgG/3in5bfnI7vQAAAABJRU5ErkJggg==' };
 
 /* ---------- themes ---------- */
 const THEMES = {
@@ -267,14 +320,12 @@ const THEMES = {
     evo: ['Alley Rookie', 'Block Enforcer', 'Street Boss'],
     crib: ['Leaky Basement', 'Neon Loft', 'Cyber Penthouse'],
     stash: ['Taped Shoebox', 'Purple Safe', 'Gold Vault Door'],
-    prep: ['Intel', 'Muscle', 'Nerve'],
-    stages: ['Case the joint', 'Haul the loot', 'Keep cool at the checkpoint'],
+    prep: ['Muscle', 'Stamina', 'Intel', 'Nerve'],
+    stages: ['Haul the loot', 'Outrun the heat', 'Case the joint', 'Keep cool at the checkpoint'],
     pillars: [
-      { name: 'The Grind', sub: 'Cash', icon: '💼' },
-      { name: 'The Muscle', sub: 'Stamina', icon: '💪' },
-      { name: 'The Recharge', sub: 'Shield', icon: '🛡️' }
+      { name: 'STR', icon: '⚔️' }, { name: 'VIT', icon: '💚' }, { name: 'MIND', icon: '📘' }, { name: 'SPIRIT', icon: '✨' }
     ],
-    habits: [['Deep work block', 0], ['Move your body 20 min', 1], ['Lights out by 11pm', 2]],
+    habits: [['Deep work block', 2]],
     bills: [['Rent', 850], ['Phone', 50], ['Internet', 55], ['Hydro', 70]],
     buckets: [['Emergency Fund', 250, 2000], ['Fun Money', 80, 300], ['Big Move', 120, 1500]],
     rivals: [
@@ -290,14 +341,12 @@ const THEMES = {
     evo: ['Side-Project Gremlin', 'Shipping Enforcer', 'Syndicate Founder'],
     crib: ['T420 on a Milk Crate', 'Nitro 5 Dual-Monitor Rig', 'Garage Numérique Penthouse'],
     stash: ['Taped Ventoy Case', 'Matte Black Safe', 'VaultSec Gold Door'],
-    prep: ['Intel', 'Funding', 'Muscle'],
-    stages: ['Crack the security', 'Bribe the guards', 'Make the getaway'],
+    prep: ['Muscle', 'Stamina', 'Intel', 'Nerve'],
+    stages: ['Force the door', 'Make the getaway', 'Crack the security', 'Talk past the guards'],
     pillars: [
-      { name: 'The Lab', sub: 'Compute', icon: '🧪' },
-      { name: 'The Hustle', sub: 'Cash', icon: '💸' },
-      { name: 'The Fuel', sub: 'Stamina', icon: '⚡' }
+      { name: 'STR', icon: '⚔️' }, { name: 'VIT', icon: '💚' }, { name: 'MIND', icon: '📘' }, { name: 'SPIRIT', icon: '✨' }
     ],
-    habits: [['Godot commit / GEO CORE', 0], ['Garage Numérique / repair task', 1], ['Push/Pull/Legs calisthenics', 2]],
+    habits: [['Godot commit / GEO CORE', 2], ['Garage Numérique / repair task', 3]],
     bills: [['Rent', 850], ['Phone', 50], ['Internet', 55], ['Hosting + domains', 15]],
     buckets: [['Emergency Fund', 250, 2000], ['Repair Starter Kit', 120, 600], ['Hardware Upgrade', 90, 1200], ['Launch Fund', 60, 1000]],
     rivals: [
@@ -314,16 +363,17 @@ const themeData = t => {
   const T = THEMES[t];
   return {
     petName: T.pet.defaultName, petEmoji: null,
-    habits: T.habits.map(([title, pillar]) => ({ id: uid(), title, pillar, done: false })),
+    habits: [...starterQuests(), ...T.habits.map(([title, pillar]) => ({ id: uid(), title, pillar, type: 'check', target: 1, cat: 'Life', value: 0, done: false }))],
     bills: T.bills.map(([name, amount]) => ({ id: uid(), name, amount, paid: false })),
     buckets: T.buckets.map(([name, saved, goal]) => ({ id: uid(), name, saved, goal })),
     day: today()
   };
 };
-const freshHeist = (targetId = null) => ({ week: weekOf(), targetId, prep: [0, 0, 0], ran: false, result: null });
+const freshHeist = (targetId = null) => ({ week: weekOf(), targetId, prep: [0, 0, 0, 0], ran: false, result: null });
 const fresh = () => Object.assign({
+  v: 3, heroStart: today(), lastActive: null,
   theme: 'public', cash: 100, cred: 10, xp: 0, level: 1,
-  heist: freshHeist(), gear: [0, 0, 0], record: [],
+  heist: freshHeist(), gear: [0, 0, 0, 0], record: [],
   pet: { treats: 0, pats: 0 },
   lastDay: today(), stash: {}
 }, themeData('public'));
@@ -332,19 +382,23 @@ function normalize(o) {
   const s = fresh();
   if (!o || typeof o !== 'object') return s;
   if (THEMES[o.theme]) s.theme = o.theme;
+  const old = o.v !== 3;   // save from the 3-pillar version
+  const four = (arr, fn) => { const out = [0, 0, 0, 0]; if (Array.isArray(arr)) arr.slice(0, old ? 3 : 4).forEach((x, i) => { out[old ? OLD_PILLAR[s.theme][i] : i] = fn(x); }); return out; };
+  if (typeof o.heroStart === 'string') s.heroStart = o.heroStart;
+  if (typeof o.lastActive === 'string') s.lastActive = o.lastActive;
   s.cash = num(o.cash, 0, s.cash); s.cred = Math.round(num(o.cred, 0, s.cred));
   s.xp = Math.min(99, num(o.xp, 0, 0)); s.level = Math.max(1, Math.round(num(o.level, 1, 1)));
   const h = o.heist;
   if (h && typeof h === 'object' && typeof h.week === 'string') {
     s.heist = {
       week: h.week, targetId: typeof h.targetId === 'string' ? h.targetId : null,
-      prep: [0, 1, 2].map(i => Math.round(num(Array.isArray(h.prep) ? h.prep[i] : 0))),
+      prep: four(h.prep, x => Math.round(num(x))),
       ran: !!h.ran, result: h.ran && h.result && typeof h.result === 'object' ? h.result : null
     };
     if (s.heist.ran && !s.heist.result) s.heist.ran = false;
   }
   if (o.pet && typeof o.pet === 'object') s.pet = { treats: clamp(Math.round(num(o.pet.treats)), 0, TREAT_CAP), pats: clamp(Math.round(num(o.pet.pats)), 0, PAT_CAP) };
-  if (Array.isArray(o.gear)) s.gear = [0, 1, 2].map(i => clamp(Math.round(num(o.gear[i])), 0, GEAR_COST.length));
+  if (Array.isArray(o.gear)) s.gear = four(o.gear, x => clamp(Math.round(num(x)), 0, GEAR_COST.length));
   if (Array.isArray(o.record)) s.record = o.record.filter(r => r && typeof r === 'object').slice(-12).map(r => ({
     week: String(r.week || ''), name: String(r.name || 'Job').slice(0, 40), grade: String(r.grade || '').slice(0, 12), cash: Math.round(num(r.cash))
   }));
@@ -354,7 +408,11 @@ function normalize(o) {
     return {
       petName: String(d.petName || '').slice(0, 20) || null,
       petEmoji: PET_CHOICES[k].some(c => c[0] === d.petEmoji) ? d.petEmoji : null,
-      habits: Array.isArray(d.habits) ? d.habits.map(h => ({ id: String(h.id || uid()), title: String(h.title || 'Habit').slice(0, 60), pillar: [0, 1, 2].includes(h.pillar) ? h.pillar : 0, done: !!h.done })) : null,
+      habits: Array.isArray(d.habits) ? [...(old ? starterQuests() : []), ...d.habits.map(h => {
+        const reps = h.type === 'reps', target = reps ? clamp(Math.round(num(h.target, 1, 10)), 1, 1000) : 1;
+        const pillar = old ? (OLD_PILLAR[k][h.pillar] ?? 2) : ([0, 1, 2, 3].includes(h.pillar) ? h.pillar : 0);
+        return { id: String(h.id || uid()), qid: typeof h.qid === 'string' ? h.qid : undefined, title: String(h.title || 'Habit').slice(0, 60), pillar, type: reps ? 'reps' : 'check', target, cat: CATS.includes(h.cat) ? h.cat : 'Life', value: Math.round(num(h.value, 0, h.done ? target : 0)), done: !!h.done };
+      })] : null,
       bills: Array.isArray(d.bills) ? d.bills.map(b => ({ id: String(b.id || uid()), name: String(b.name || 'Bill').slice(0, 40), amount: num(b.amount), paid: !!b.paid })) : null,
       buckets: Array.isArray(d.buckets) ? d.buckets.map(b => ({ id: String(b.id || uid()), name: String(b.name || 'Bucket').slice(0, 40), saved: num(b.saved), goal: num(b.goal) })) : null,
       day: typeof d.day === 'string' ? d.day : today()
@@ -371,7 +429,7 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catc
 
 let state = load();
 const th = () => THEMES[state.theme];
-const ui = { screen: 'crib', last: 'crib', vtab: 'bills', say: null, armed: false, armTimer: null, testHeist: false, reveal: 3, revealTimer: null };
+const ui = { screen: 'crib', last: 'crib', vtab: 'bills', say: null, armed: false, armTimer: null, testHeist: false, reveal: 4, cat: 'All', revealTimer: null };
 ui.say = pick(th().lines);
 
 /* ---------- toast ---------- */
@@ -396,7 +454,7 @@ function gainXP(n) {
 function rollDay() {   // new day: habits reset. New week: last week's job closes, prep resets.
   let msg = null;
   const t = today();
-  if (state.lastDay !== t) { state.habits.forEach(h => h.done = false); state.pet = { treats: 0, pats: 0 }; state.lastDay = t; }
+  if (state.lastDay !== t) { state.habits.forEach(h => { h.done = false; h.value = 0; }); state.pet = { treats: 0, pats: 0 }; state.lastDay = t; }
   const H = state.heist;
   if (H.week !== weekOf()) {
     if (!H.ran && H.prep.some(Boolean)) {
@@ -427,14 +485,14 @@ const morale = () => {   // today's crew morale, 0-100: habits done, treats, pat
 const moraleBonus = () => Math.round(morale() / 100 * MORALE_MAX_BONUS);
 const mood = () => {
   const R = state.heist.result;
-  if (state.heist.ran && R) { if (R.n === 3) return MOODS.celebrating; if (R.n === 0) return MOODS.sulking; }
+  if (state.heist.ran && R) { if (R.n === R.stages.length) return MOODS.celebrating; if (R.n === 0) return MOODS.sulking; }
   if (heat() >= 20) return MOODS.sweating;
   const m = morale();
   return m >= 75 ? MOODS.hyped : m >= 50 ? MOODS.happy : m >= 20 ? MOODS.chill : MOODS.sleepy;
 };
 const petChoice = () => PET_CHOICES[state.theme].find(c => c[0] === state.petEmoji) || PET_CHOICES[state.theme][0];
 const odds = i => clamp(Math.round(10 + 80 * fill(i) + GEAR_BONUS * state.gear[i] + moraleBonus() - heat()), 5, 95);
-const prepPct = () => Math.round((fill(0) + fill(1) + fill(2)) / 3 * 100);
+const prepPct = () => Math.round((fill(0) + fill(1) + fill(2) + fill(3)) / 4 * 100);
 const canRunToday = () => daysToHeist() === 0 || ui.testHeist;
 
 /* ---------- renderers ---------- */
@@ -506,24 +564,59 @@ function renderCrib() {
   $('#petSlot').appendChild(petWrap);
 }
 
+const heroWrap = document.createElement('div');
+heroWrap.id = 'heroWrap';
+const heroEl = document.createElement('div');
+heroEl.id = 'hero'; heroEl.setAttribute('role', 'img');
+heroWrap.appendChild(heroEl);
+const heroDay = () => Math.max(1, Math.round((new Date(today() + 'T12:00') - new Date(state.heroStart + 'T12:00')) / 864e5) + 1);
+const resting = () => { const y = new Date(); y.setDate(y.getDate() - 1); return !!state.lastActive && state.lastActive < isoDay(y); };
+function jump() {
+  heroWrap.classList.remove('resting', 'jump'); void heroWrap.offsetWidth; heroWrap.classList.add('jump');
+  setTimeout(() => { heroWrap.classList.remove('jump'); heroState(); }, 600);
+}
+function heroState() {
+  if (heroWrap.classList.contains('jump')) return;
+  heroWrap.className = resting() ? 'resting' : 'awake';
+}
+function questCard(h) {
+  const st = STATS[h.pillar], info = STARTERS.find(x => x[0] === h.qid);
+  const name = esc(h.title);
+  const body = h.type === 'reps' ? `<div class="qrow">
+      <div class="grow qcount"><b>${h.value}</b> <small>/ ${h.target} reps</small>
+        <div class="bar green" style="margin-top:6px"><i style="width:${Math.min(100, h.value / h.target * 100)}%"></i></div></div>
+      <button class="qbtn" data-act="reps" data-id="${h.id}" data-n="5" aria-label="Add 5, ${name}">+5</button>
+      <button class="qbtn gold" data-act="reps" data-id="${h.id}" data-n="10" aria-label="Add 10, ${name}">+10</button>
+      <button class="qbtn" data-act="reps" data-id="${h.id}" data-n="-5" aria-label="Remove 5, ${name}" ${h.value ? '' : 'disabled'}>-5</button>
+    </div>` : `<button class="qbtn qcheck" data-act="habit" data-id="${h.id}" aria-pressed="${h.done}" aria-label="${h.done ? 'Undo' : 'Mark done'}: ${name}">${h.done ? '✓ Done' : 'Mark done +'}</button>`;
+  return `<div class="quest ${h.done ? 'done' : ''}">
+    <div class="qhead"><div class="grow"><b>${name}</b><span class="tag" style="--sc:${st.color}">${st.icon} ${st.id}</span>${info ? `<small>${esc(info[6])}</small>` : ''}</div><span class="qxp">+${questXP(h)} XP</span></div>
+    ${body}</div>`;
+}
 function renderHabits() {
-  const T = th();
+  const T = th(), day = heroDay(), rookie = day >= 3;
+  const done = state.habits.filter(h => h.done).length;
+  const list = state.habits.filter(h => ui.cat === 'All' || h.cat === ui.cat);
+  heroEl.style.backgroundImage = `url(${rookie ? SPRITES.rookie : SPRITES.shutin})`;
+  heroEl.setAttribute('aria-label', `Your hero, ${rookie ? 'Rookie' : 'Shut-in'}${resting() ? ', resting' : ''}`);
   $('#v-habits').innerHTML = `
-    <h2>Daily Habits</h2>
-    <div class="hint">Each check: +1 prep for its pillar · +$${HABIT_REWARD.cash} · +${HABIT_REWARD.cred} cred · +${HABIT_REWARD.xp} XP</div>
-    ${state.habits.length ? state.habits.map(h => {
-      const p = T.pillars[h.pillar] || T.pillars[0];
-      return `<button class="item ${h.done ? 'done' : ''}" data-act="habit" data-id="${h.id}" aria-pressed="${h.done}">
-        <span class="chk">${h.done ? '✓' : ''}</span>
-        <span class="grow"><b>${esc(h.title)}</b><small>${p.icon} ${esc(p.name)} · ${esc(T.prep[h.pillar] || T.prep[0])} prep</small></span>
-      </button>`;
-    }).join('') : '<div class="card muted">No habits yet. Add one below.</div>'}
+    <div class="card herocard">
+      <div id="heroSlot"></div>
+      <b>${rookie ? 'Rookie' : 'Shut-in'} · Lv.${state.level}</b><br><small style="color:#b9b6cf">Day ${day} · ${done}/${state.habits.length} quests today</small>
+    </div>
+    <div class="chips">${['All', ...CATS].map(c => `<button class="${ui.cat === c ? 'on' : ''}" data-act="cat" data-v="${c}" aria-pressed="${ui.cat === c}">${c}</button>`).join('')}</div>
+    ${list.map(questCard).join('') || '<div class="card muted">No quests here. Add one below.</div>'}
+    <div class="hint">A finished quest: +1 heist prep · +$${HABIT_REWARD.cash} · +${HABIT_REWARD.cred} cred · XP</div>
     <div class="card addform" style="margin-top:12px">
-      <h3>New habit</h3>
-      <input type="text" id="newHabit" maxlength="60" placeholder="What are you grinding?" aria-label="Habit title" data-enter="addHabit">
-      <select id="newPillar" aria-label="Pillar">${T.pillars.map((p, i) => `<option value="${i}">${p.icon} ${esc(p.name)} (${esc(T.prep[i])} prep)</option>`).join('')}</select>
-      <button class="btn full" data-act="addHabit">+ Add Habit</button>
+      <h3>New quest</h3>
+      <input type="text" id="newHabit" maxlength="60" placeholder="What are you grinding?" aria-label="Quest title" data-enter="addHabit">
+      <select id="newPillar" aria-label="Stat">${T.pillars.map((p, i) => `<option value="${i}">${p.icon} ${p.name} (${esc(T.prep[i])} prep)</option>`).join('')}</select>
+      <select id="newCat" aria-label="Category">${CATS.map(c => `<option>${c}</option>`).join('')}</select>
+      <input type="number" id="newTarget" inputmode="numeric" min="0" max="1000" placeholder="Rep target (leave empty for a checkbox)" aria-label="Rep target">
+      <button class="btn full" data-act="addHabit">+ Add Quest</button>
     </div>`;
+  $('#heroSlot').appendChild(heroWrap);
+  heroState();
 }
 
 const bucketPct = b => b.goal > 0 ? Math.min(100, Math.round(b.saved / b.goal * 100)) : 0;
@@ -636,14 +729,14 @@ function renderHeist() {
   const mark = T.rivals[ji % T.rivals.length];
   let resultCard = '';
   if (H.ran && H.result) {
-    const R = H.result, P = PAYOUT[R.n], done = ui.reveal >= 3;
+    const R = H.result, total = R.stages.length, P = gradeOf(R), done = ui.reveal >= total;
     resultCard = `<div class="card result">
       <h3>The Heist · ${esc(R.name)}</h3>
       ${R.stages.map((st, i) => i < ui.reveal
         ? `<div class="stage reveal"><span class="st">${st.ok ? '✅' : '❌'}</span><span class="grow">${esc(T.prep[i])}: ${esc(T.stages[i])}</span><span class="odds muted">${st.odds}%</span></div>`
         : `<div class="stage pending"><span class="st">⏳</span><span class="grow">${esc(T.prep[i])}: ${esc(T.stages[i])}</span><span class="odds">…</span></div>`).join('')}
       ${done ? `<div class="grade" style="color:${P.color}">${P.grade}</div>
-        <div><b>${R.n}/3 stages</b> · +${money(R.cash)} · +${R.cred} cred · +${R.xp} XP</div>
+        <div><b>${R.n}/${total} stages</b> · +${money(R.cash)} · +${R.cred} cred · +${R.xp} XP</div>
         ${R.n >= 2 ? `<div class="hint" style="margin:10px 0 0">Real-world move: put something into ${esc(R.name)} this week.</div>` : `<div class="hint" style="margin:10px 0 0">The crew got out. More prep next week.</div>`}` : ''}
     </div>`;
   }
@@ -701,6 +794,7 @@ function renderHeist() {
     </div>`;
 }
 
+const gradeOf = R => PAYOUT[R.stages.length === 3 && R.n >= 2 ? R.n + 1 : R.n];
 function runHeist() {
   const H = state.heist, tgt = target();
   if (H.ran) return toast('Already pulled this week.');
@@ -708,7 +802,7 @@ function runHeist() {
   if (!canRunToday()) return toast('Heists go down on Sunday.', 'bad');
   if (state.cred < JOBS[jobIdx(tgt)].cred) return toast('Not enough cred for this job.', 'bad');
   const J = job();
-  const stages = [0, 1, 2].map(i => { const o = odds(i); return { odds: o, ok: Math.random() * 100 < o }; });
+  const stages = [0, 1, 2, 3].map(i => { const o = odds(i); return { odds: o, ok: Math.random() * 100 < o }; });
   const n = stages.filter(x => x.ok).length, P = PAYOUT[n];
   const R = { name: tgt.name, n, stages, cash: Math.round(J.base * P.mult), cred: P.cred, xp: P.xp };
   R.before = { cash: state.cash, cred: state.cred, xp: state.xp, level: state.level };  // for Replay
@@ -720,7 +814,7 @@ function runHeist() {
   clearInterval(ui.revealTimer); ui.reveal = 0; render(); window.scrollTo({ top: 0, behavior: 'smooth' });
   ui.revealTimer = setInterval(() => {
     ui.reveal++; renderHeist();
-    if (ui.reveal >= 3) { clearInterval(ui.revealTimer); render(); toast(`💰 ${P.grade}: +${money(R.cash)} · +${R.cred} cred`, n >= 2 ? 'good' : ''); }
+    if (ui.reveal >= stages.length) { clearInterval(ui.revealTimer); render(); toast(`💰 ${P.grade}: +${money(R.cash)} · +${R.cred} cred`, n >= 2 ? 'good' : ''); }
   }, 900);
 }
 function plannerLine() {   // the pet comments on prep half the time
@@ -728,9 +822,9 @@ function plannerLine() {   // the pet comments on prep half the time
   if (r < .35) return pick(mood().lines);
   if (r < .6 || H.ran) return pick(T.lines);
   if (!target()) return "We need a job, boss. Pick a target on the Heist tab.";
-  let w = 0; [1, 2].forEach(i => { if (fill(i) < fill(w)) w = i; });
+  let w = 0; [1, 2, 3].forEach(i => { if (fill(i) < fill(w)) w = i; });
   if (fill(w) >= 1) return "Prep's solid. Sunday we eat.";
-  return `Our ${T.prep[w]} is thin. Hit some ${T.pillars[w].name} habits.`;
+  return `Our ${T.prep[w]} is thin. Hit some ${T.pillars[w].name} quests.`;
 }
 
 /* ---------- render orchestration ---------- */
@@ -754,13 +848,33 @@ function switchTheme(t) {
   state.stash[state.theme] = { petName: state.petName, petEmoji: state.petEmoji, habits: state.habits, bills: state.bills, buckets: state.buckets, day: state.lastDay };
   const next = state.stash[t] || themeData(t);
   delete state.stash[t];
-  if (next.day !== today()) next.habits.forEach(h => h.done = false);
+  if (next.day !== today()) next.habits.forEach(h => { h.done = false; h.value = 0; });
   state.theme = t; state.petName = next.petName; state.petEmoji = next.petEmoji || null; state.habits = next.habits; state.bills = next.bills; state.buckets = next.buckets;
   ui.say = pick(th().lines);
   save(); render();
   toast('Switched to ' + th().label, 'good');
 }
-function stopReveal() { clearInterval(ui.revealTimer); ui.reveal = 3; }
+function setDone(h, done) {
+  const R = HABIT_REWARD, H = state.heist, xp = questXP(h), prepName = th().prep[h.pillar];
+  h.done = done;
+  if (done) {
+    state.lastActive = today();
+    state.cash += R.cash; state.cred += R.cred;
+    if (!H.ran) H.prep[h.pillar]++;
+    toast(`${H.ran ? '' : `+1 ${prepName} · `}+$${R.cash} · +${R.cred} cred · +${xp} XP`, 'good');
+    gainXP(xp);
+  } else {
+    state.cash = Math.max(0, state.cash - R.cash); state.cred = Math.max(0, state.cred - R.cred);
+    if (!H.ran) H.prep[h.pillar] = Math.max(0, H.prep[h.pillar] - 1);
+    let n = state.xp - xp;   // take the XP back so toggling can't farm levels
+    while (n < 0 && state.level > 1) { n += 100; state.level--; state.cash = Math.max(0, state.cash - 50); }
+    state.xp = Math.max(0, n);
+    toast('Quest undone. Rewards and prep reversed.');
+  }
+  save(); render();
+  if (done) jump();
+}
+function stopReveal() { clearInterval(ui.revealTimer); ui.reveal = 4; }
 function resetAll() {
   stopReveal(); ui.testHeist = false;
   state = fresh(); ui.say = pick(th().lines); ui.vtab = 'bills';
@@ -798,25 +912,23 @@ const actions = {
   },
   habit: el => {
     const h = state.habits.find(x => x.id === el.dataset.id); if (!h) return;
-    const R = HABIT_REWARD, H = state.heist, prepName = th().prep[h.pillar];
-    h.done = !h.done;
-    if (h.done) {
-      state.cash += R.cash; state.cred += R.cred;
-      if (!H.ran) H.prep[h.pillar]++;
-      toast(`${H.ran ? '' : `+1 ${prepName} · `}+$${R.cash} · +${R.cred} cred · +${R.xp} XP`, 'good');
-      gainXP(R.xp);
-    } else {
-      state.cash = Math.max(0, state.cash - R.cash); state.cred = Math.max(0, state.cred - R.cred);
-      if (!H.ran) H.prep[h.pillar] = Math.max(0, H.prep[h.pillar] - 1);
-      toast('Habit unchecked. Rewards and prep reversed.');
-    }
-    save(); render();
+    h.value = h.done ? 0 : 1;
+    setDone(h, !h.done);
   },
+  reps: el => {
+    const h = state.habits.find(x => x.id === el.dataset.id); if (!h) return;
+    h.value = clamp(h.value + parseInt(el.dataset.n, 10), 0, 100000);
+    if (h.value > 0) state.lastActive = today();
+    if ((h.value >= h.target) !== h.done) setDone(h, !h.done);
+    else { save(); render(); }
+  },
+  cat: el => { ui.cat = el.dataset.v; renderHabits(); },
   addHabit: () => {
     const inp = $('#newHabit'), title = inp.value.trim();
-    if (!title) { inp.focus(); return toast('Name the habit first.', 'bad'); }
-    state.habits.push({ id: uid(), title: title.slice(0, 60), pillar: parseInt($('#newPillar').value, 10) || 0, done: false });
-    save(); render(); toast('Habit added', 'good');
+    if (!title) { inp.focus(); return toast('Name the quest first.', 'bad'); }
+    const n = clamp(Math.round(num($('#newTarget').value)), 0, 1000);
+    state.habits.push({ id: uid(), title: title.slice(0, 60), pillar: parseInt($('#newPillar').value, 10) || 0, type: n ? 'reps' : 'check', target: n || 1, cat: $('#newCat').value, value: 0, done: false });
+    ui.cat = 'All'; save(); render(); toast('Quest added', 'good');
   },
   delHabit: el => { state.habits = state.habits.filter(h => h.id !== el.dataset.id); save(); render(); },
   vtab: el => { ui.vtab = el.dataset.v; renderVault(); },
@@ -844,7 +956,7 @@ const actions = {
   runHeist,
   buyGear: el => {
     const i = parseInt(el.dataset.i, 10), lv = state.gear[i];
-    if (!(i >= 0 && i < 3) || lv >= GEAR_COST.length) return;
+    if (!(i >= 0 && i < 4) || lv >= GEAR_COST.length) return;
     const cost = GEAR_COST[lv];
     if (state.cash < cost) return toast(`Need ${money(cost)}. You have ${money(state.cash)}.`, 'bad');
     state.cash -= cost; state.gear[i]++; save(); render();
