@@ -62,7 +62,9 @@ Stored in `localStorage` under `pocket_syndicate_v2`. Don't rename the key.
 
 ## Look
 
-- Dark slate and gold, pixel font for headings and numbers, square icon cards. Use the `:root` tokens, not raw hex.
+- Lockdown Legend palette: the 16 warm retro colors in Lockdown's `palette.json`, the same ones the hero sprites are drawn in. Use the `:root` tokens, not raw hex.
+- Stat colors `--str --vit --mind --spirit` are for frames, icons and bars. Small text uses the lifted versions `--red --green --blue --yellow` (in JS, `STATS[i].hi`), so it stays readable.
+- Mockup look: square 2px frames, a small colored caps label over each card, the hero in a dark inset box. Pixel font for headings and numbers.
 - Phone first: 390px wide, one thumb, tap targets 44px or bigger, no sideways scroll.
 - Hero stages by day: Shut-in 1, Rookie 3, Trained 30, Veteran 75, Legend 105. Class locks on day 30.
 

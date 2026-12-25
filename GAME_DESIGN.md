@@ -128,6 +128,8 @@ This replaces the habit and 3-pillar details above.
 - Visual style: Lockdown palette, Pixelify Sans, square icon quest cards.
 - Old saves are converted on load (same save key). Nine starter quests are added.
 
+**Look, step 2:** the whole game now uses Lockdown Legend's own palette (warm brown, amber, and red / green / blue / gold for the four stats), so the UI matches the hero sprites. Cards follow Lockdown's mockups: square 2px frames in the stat color with a small caps label. The hero sits in a dark inset box with "Current form / Next milestone / Final form" cards under it. Lockdown's app icon is the page icon.
+
 Still to port: energy, history, mood/notes, offline install.
 
 **Backup:** Settings can download the save as a file and restore from it. Crib shows a reminder after 7 days without a backup file.
