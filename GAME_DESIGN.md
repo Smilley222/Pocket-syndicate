@@ -114,3 +114,22 @@ Themes only change names and flavor. The loop is the same.
 - Is Sunday-only too strict? An option is "any day once all prep bars are full".
 - Should a CLEAN streak across weeks give a bonus?
 - How does Pocket Syndicate connect to GEO Arcade (shared cred, cross-game unlocks)?
+
+## Update: hero and quests (from Lockdown Legend, step 1)
+
+This replaces the habit and 3-pillar details above.
+
+- Habits are now **quests**: checkbox or daily rep total (+5 / +10 / -5).
+- Four stats (STR, VIT, MIND, SPIRIT) replace the 3 pillars. The heist has 4 stages and 5 grades.
+- A finished quest: +1 prep, +$5, +1 cred, +15 XP (checkbox) or +20 XP (reps). Undo takes it all back.
+- A pixel hero sits on the Quests tab. Stages by day: Shut-in 1, Rookie 3, Trained 30, Veteran 75, Legend 105.
+- Class is locked on day 30 from the share of quests finished per stat (within 10% = Wanderer).
+- XP per level follows Lockdown's curve: 100, +50 each level, capped at 1050.
+- Visual style: Lockdown palette, Pixelify Sans, square icon quest cards.
+- Old saves are converted on load (same save key). Nine starter quests are added.
+
+**Look, step 2:** the whole game now uses Lockdown Legend's own palette (warm brown, amber, and red / green / blue / gold for the four stats), so the UI matches the hero sprites. Cards follow Lockdown's mockups: square 2px frames in the stat color with a small caps label. The hero sits in a dark inset box with "Current form / Next milestone / Final form" cards under it. Lockdown's app icon is the page icon.
+
+Still to port: energy, history, mood/notes, offline install.
+
+**Backup:** Settings can download the save as a file and restore from it. Crib shows a reminder after 7 days without a backup file.
